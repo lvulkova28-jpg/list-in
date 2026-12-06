@@ -1,0 +1,86 @@
+{% macro icon(name, size=18) -%}
+<svg class="ic" width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'area' -%}<path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/><rect x="8" y="8" width="8" height="8" rx="1"/>
+{%- elif name == 'rooms' -%}<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3M21 21v-3M6 10V6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v4"/>
+{%- elif name == 'floor' -%}<path d="M4 21V9l8-6 8 6v12M9 21v-5h6v5M8 11h2M14 11h2"/>
+{%- elif name == 'construction' -%}<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>
+{%- elif name in ('stage', 'year') -%}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
+{%- elif name == 'baths' -%}<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0"/>
+{%- elif name == 'heating' -%}<path d="M12 3c2 3-2 5 0 8s2 5 0 8M7 6c1.5 2-1.5 4 0 6M17 6c1.5 2-1.5 4 0 6"/>
+{%- elif name == 'price' -%}<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>
+{%- elif name == 'phone' -%}<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>
+{%- elif name == 'mail' -%}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+{%- elif name == 'pin' -%}<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
+{%- elif name == 'web' -%}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+{%- elif name == 'check' -%}<path d="m5 12 5 5L20 7"/>
+{%- elif name == 'building' -%}<path d="M7 21V4h10v17M4 21h16M10 8h1M13 8h1M10 12h1M13 12h1M10 16h1M13 16h1"/>
+{%- else -%}<circle cx="12" cy="12" r="3"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro photo(p, cls='', caption=True) -%}
+{%- if p -%}
+<figure class="ph {{cls}}"><div class="ph-img" style="background-image:url('{{ p.url }}')"></div>{% if caption and p.credit %}<figcaption>{{ L.photo }}: {{ p.credit }}</figcaption>{% endif %}</figure>
+{%- else -%}
+<figure class="ph ph-empty {{cls}}"><div class="ph-img"></div></figure>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro price_block(d, L, big_cls='') -%}
+<div class="price-block">
+  {% if d.old_price_text %}<div class="old-price"><s>{{ d.old_price_text }}</s>{% if d.discount_pct %}<span class="badge">−{{ d.discount_pct }}%</span>{% endif %}</div>{% endif %}
+  <div class="price {{big_cls}}">{{ d.price_text or '—' }}</div>
+  {% if d.price_note or d.price_per_m2 %}<div class="price-note">{{ d.price_note }}{% if d.price_note and d.price_per_m2 %} · {% endif %}{{ d.price_per_m2 }}</div>{% endif %}
+  {% if d.saving_text %}<div class="saving">{{ L.save }} {{ d.saving_text }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro contacts(prof, cls='') -%}
+<ul class="contacts {{cls}}">
+  {% if prof.phone %}<li>{{ icon('phone', 15) }}<span>{{ prof.phone }}</span></li>{% endif %}
+  {% if prof.email %}<li>{{ icon('mail', 15) }}<span>{{ prof.email }}</span></li>{% endif %}
+  {% if prof.website %}<li>{{ icon('web', 15) }}<span>{{ prof.website }}</span></li>{% endif %}
+  {% if prof.address %}<li>{{ icon('pin', 15) }}<span>{{ prof.address }}</span></li>{% endif %}
+</ul>
+{%- endmacro %}
+
+{% macro agent_card(prof, L, cls='') -%}
+<div class="agent {{cls}}">
+  {% if prof.photo_url %}<div class="agent-photo" style="background-image:url('{{ prof.photo_url }}')"></div>{% endif %}
+  <div class="agent-body">
+    <div class="agent-kicker">{{ L.your_agent }}</div>
+    <div class="agent-name">{{ prof.name }}</div>
+    {% if prof.title %}<div class="agent-title">{{ prof.title }}{% if prof.agency %}, {{ prof.agency }}{% endif %}</div>{% elif prof.agency %}<div class="agent-title">{{ prof.agency }}</div>{% endif %}
+    {% if prof.badge %}<div class="agent-badge">{{ prof.badge }}</div>{% endif %}
+    {{ contacts(prof) }}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro logo(prof, cls='') -%}
+{% if prof.logo_url %}<img class="logo {{cls}}" src="{{ prof.logo_url }}" alt="">{% elif prof.agency %}<div class="logo-text {{cls}}">{{ prof.agency }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro base_css(P) -%}
+<link rel="stylesheet" href="{{ static }}/fonts/fonts.css">
+<style>
+:root{--primary:{{P.primary}};--accent:{{P.accent}};--soft:{{P.soft}};--mid:{{P.mid}};--paper:{{P.paper}};--ink:{{P.ink}};--on-accent:{{P.on_accent or '#fff'}}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#9aa1a9}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink)}
+.page{position:relative;overflow:hidden;background:var(--paper);margin:0 auto 24px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+.ph{position:relative;display:flex;flex-direction:column;min-height:0}
+.ph-img{flex:1;background-size:cover;background-position:center;background-color:var(--soft);min-height:0}
+.ph figcaption{font-size:7.4pt;letter-spacing:.02em;opacity:.62;padding-top:1.2mm;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contacts{list-style:none;display:flex;flex-direction:column;gap:1.6mm}
+.contacts li{display:flex;align-items:center;gap:2.2mm}
+.logo{max-height:14mm;max-width:52mm;object-fit:contain;display:block}
+.logo-text{font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.old-price{display:flex;align-items:center;gap:2mm;font-size:11.2pt;opacity:.85}
+.badge{background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:2mm;padding:.4mm 1.8mm;font-size:9.5pt}
+.saving{display:inline-block;white-space:nowrap;margin-top:1.5mm;background:var(--accent);color:var(--on-accent);font-weight:700;padding:1mm 3mm;border-radius:1mm;font-size:10.1pt}
+@media print{html,body{background:none}.page{margin:0;box-shadow:none}}
+</style>
+{%- endmacro %}

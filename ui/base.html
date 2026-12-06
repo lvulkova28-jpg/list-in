@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}List-In{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='brand/mark.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='fonts/fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+</head><body>
+<header class="top"><div class="in">
+  <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='brand/mark-light.svg') }}" alt=""><span>LIST<i></i>IN</span></a>
+  <nav><a href="{{ url_for('home') }}">New brochure</a><a href="{{ url_for('profile_page') }}">My profile</a></nav>
+</div></header>
+<main class="wrap">{% block body %}{% endblock %}</main>
+<div class="loading" id="loading"><div class="bars"><span></span><span></span><span></span></div><div id="loadingText">Reading the listing, cleaning photos and laying out your brochure…</div></div>
+<script>
+const LD=document.getElementById('loading');
+document.querySelectorAll('form[data-loading]').forEach(f=>f.addEventListener('submit',e=>{const t=f.getAttribute('data-loading');if(t)document.getElementById('loadingText').textContent=t;LD.classList.add('on');if(e.submitter&&e.submitter.value==='pdf'){document.getElementById('loadingText').textContent='Making your PDF…';setTimeout(()=>location.reload(),9000)}}));
+document.querySelectorAll('a[href$="/pdf"]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('loadingText').textContent='Making your PDF…';LD.classList.add('on');setTimeout(()=>LD.classList.remove('on'),7000)}));
+window.addEventListener('pageshow',()=>document.getElementById('loading').classList.remove('on'));
+</script>
+{% block script %}{% endblock %}
+</body></html>

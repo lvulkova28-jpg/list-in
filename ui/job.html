@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ L.title }} · List-In{% endblock %}
+{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+  <div><div class="kicker">Brochure · {{ job.created }}</div><h1>{{ L.title }}</h1>
+    {% if job.url %}<div class="note">Source: <a href="{{ job.url }}" target="_blank" rel="noopener">{{ job.url[:70] }}{% if job.url|length > 70 %}…{% endif %}</a></div>{% endif %}</div>
+  <a class="btn primary big" href="{{ url_for('job_pdf', jid=job.id) }}">Download PDF</a>
+</div>
+{% for w in job.warnings %}<div class="err" style="margin-bottom:12px">{{ w }}</div>{% endfor %}
+{% if saved %}<div class="okmsg" style="margin-bottom:12px">Saved. The preview shows your changes.</div>{% endif %}
+
+<div class="jobgrid">
+<form class="editor" method="post" id="ed" data-loading="Updating your brochure…">
+  <div class="card stack">
+    <h2>Look</h2>
+    <div class="designs">
+      {% for key, ds in DESIGNS.items() %}
+      <label class="dcard"><input type="radio" name="design" value="{{ key }}" {% if job.design == key %}checked{% endif %}>
+        <div class="box"><img src="{{ url_for('static', filename='thumbs/' ~ key ~ '.jpg') }}" alt=""><b>{{ ds.name }}</b></div></label>
+      {% endfor %}
+    </div>
+    <div class="pal">
+      {% for key, p in PALETTES.items() %}
+      <label title="{{ p.name }}"><input type="radio" name="palette" value="{{ key }}" {% if job.palette == key %}checked{% endif %}>
+        <span class="sw"><span style="background:{{ p.primary }}"></span><span style="background:{{ p.accent }}"></span><span style="background:{{ p.soft }}"></span></span><small>{{ p.name }}</small></label>
+      {% endfor %}
+    </div>
+    <div class="seg">
+      <label><input type="radio" name="orientation" value="portrait" {% if job.orientation != 'landscape' %}checked{% endif %}><span>Portrait</span></label>
+      <label><input type="radio" name="orientation" value="landscape" {% if job.orientation == 'landscape' %}checked{% endif %}><span>Landscape</span></label>
+    </div>
+    <label class="f">Language
+      <select name="lang">{% for code, name in LANGUAGES.items() %}<option value="{{ code }}" {% if job.lang == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <p class="note" style="margin:0">Changing the language translates the listing text again from the original. Edits to text fields are replaced, but prices stay.</p>
+  </div>
+
+  <div class="card stack">
+    <h2>Property</h2>
+    <label class="f">Headline<input type="text" name="title" value="{{ L.title }}"></label>
+    <div class="grid2">
+      <label class="f">Location<input type="text" name="location" value="{{ L.location }}"></label>
+      <label class="f">Type<input type="text" name="type" value="{{ L.type }}"></label>
+    </div>
+    <div class="grid3">
+      <label class="f">Price<input type="text" name="price" value="{{ '%.0f'|format(L.price) if L.price else '' }}" inputmode="decimal"></label>
+      <label class="f">Old price (for a discount)<input type="text" name="old_price" value="{{ '%.0f'|format(L.old_price) if L.old_price else '' }}" inputmode="decimal" placeholder="optional"></label>
+      <label class="f">Currency<select name="currency">{% for c in ['EUR','BGN','USD'] %}<option {% if (L.currency or 'EUR') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    </div>
+    <label class="f">Price note (e.g. VAT)<input type="text" name="price_note" value="{{ L.price_note }}"></label>
+    <div class="grid2">
+      {% for k in PARAM_ORDER %}
+      <label class="f">{{ labels[k] }}<input type="text" name="p_{{ k }}" value="{{ (L.params or {}).get(k, '') }}"></label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card stack">
+    <h2>Text</h2>
+    <label class="f">Description (blank line between paragraphs)
+      <textarea name="description" rows="10">{{ (L.description or [])|join('\n\n') }}</textarea></label>
+    <label class="f">Features (one per line)
+      <textarea name="features" rows="5">{{ (L.features or [])|join('\n') }}</textarea></label>
+    <p class="note" style="margin:0">The other agency's phones, e-mails, links and name have been removed automatically. Check the text once before sending.</p>
+  </div>
+
+  <div class="card stack">
+    <h2>Photos</h2>
+    <label class="f">Photo credit under each picture<input type="text" name="credit" value="{{ job.credit }}"></label>
+    <label class="note"><input type="checkbox" name="show_credit" {% if job.show_credit %}checked{% endif %}> Show the credit</label>
+    {% if job.box %}<p class="note" style="margin:0">A portal watermark was found on the photos and handled automatically. Change it per photo if needed.</p>{% endif %}
+    <div class="photos">
+      {% for ph in job.photos %}
+      <div class="pcard {% if not ph.use %}off{% endif %}">
+        <img src="/files/{{ job.id }}/{{ ph.file }}?v={{ ph.mode }}" alt="">
+        <div class="c">
+          <label><input type="checkbox" name="use_{{ loop.index0 }}" {% if ph.use %}checked{% endif %}> Use</label>
+          <label><input type="radio" name="hero" value="{{ loop.index0 }}" {% if job.hero == loop.index0 %}checked{% endif %}> Main photo</label>
+          <select name="mode_{{ loop.index0 }}" aria-label="Watermark handling">
+            {% for v, t in [('auto','Auto'),('keep','Leave as is'),('crop-bottom','Crop bottom'),('crop-top','Crop top'),('crop-left','Crop left'),('crop-right','Crop right'),('cover','Cover mark')] %}
+            <option value="{{ v }}" {% if (ph.mode or 'auto') == v %}selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if not job.photos %}<p class="note">No photos were found for this listing.</p>{% endif %}
+  </div>
+
+  <div class="card msg stack">
+    <h2>Message for your client</h2>
+    <textarea id="msg" readonly>{{ msg }}</textarea>
+    <div><button class="btn ghost" type="button" id="copy">Copy message</button></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn dark" type="submit" name="action" value="save">Update preview</button>
+    <button class="btn primary" type="submit" name="action" value="pdf">Save &amp; download PDF</button>
+  </div>
+</form>
+
+<div class="preview">
+  <div class="bar"><span class="kicker">Preview</span><span style="display:flex;gap:8px">
+    <form method="post" action="{{ url_for('job_delete', jid=job.id) }}" onsubmit="return document.getElementById('del').dataset.ok==='1'"><button class="btn ghost" id="del" type="submit">Delete</button></form></span></div>
+  <iframe src="{{ url_for('job_preview', jid=job.id) }}?t={{ range(100000)|random }}" title="Brochure preview"></iframe>
+</div>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+document.getElementById('copy').addEventListener('click',async e=>{const t=document.getElementById('msg');try{await navigator.clipboard.writeText(t.value);e.target.textContent='Copied'}catch(_){t.select()}});
+const del=document.getElementById('del');del.addEventListener('click',e=>{if(del.dataset.ok!=='1'){e.preventDefault();del.dataset.ok='1';del.textContent='Click again to delete';}});
+document.querySelectorAll('.pcard input[type=checkbox]').forEach(c=>c.addEventListener('change',()=>c.closest('.pcard').classList.toggle('off',!c.checked)));
+</script>
+{% endblock %}

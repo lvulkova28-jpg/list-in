@@ -1,0 +1,18 @@
+{
+  "name": "Лидия Вълкова",
+  "title": "Брокер недвижими имоти",
+  "agency": "Luximmo",
+  "badge": "Брокер на месец март 2026",
+  "phone": "+359 888 278 289",
+  "email": "l.valkova@luximmo.com",
+  "website": "",
+  "address": "Офис Театър „Иван Вазов“, ул. „Кузман Шапкарев“ 1, ет. 1, София",
+  "cta": "",
+  "photo": "",
+  "logo": "",
+  "name_latin": "Lidiya Valkova",
+  "title_latin": "Real Estate Broker",
+  "badge_latin": "Broker of the Month, March 2026",
+  "address_latin": "Ivan Vazov Theatre office, 1 Kuzman Shapkarev St, fl. 1, Sofia",
+  "defaults": {"design": "maison", "palette": "luxe_brown", "orientation": "portrait", "lang": "bg", "watermarks": "remove"}
+}

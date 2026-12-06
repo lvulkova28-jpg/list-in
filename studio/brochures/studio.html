@@ -1,0 +1,92 @@
+{% import "_macros.html" as m with context %}<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><title>{{ d.title }}</title>
+{{ m.base_css(P) }}
+<style>
+@page{size:A4;margin:0}
+.page{width:210mm;height:297mm;font-family:'Manrope',sans-serif;font-size:10.1pt;line-height:1.5}
+.hero{position:absolute;left:0;top:0;width:210mm;height:148mm}
+.hero figcaption{position:absolute;right:4mm;bottom:2mm;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.7);opacity:.95}
+.logochip{position:absolute;left:12mm;top:10mm;background:#fff;padding:2.5mm 3.5mm;border-radius:1mm;box-shadow:0 2mm 6mm rgba(0,0,0,.15)}
+.logochip .logo{max-height:11mm}
+.logochip .logo-text{color:var(--primary);font-size:10.1pt}
+.block{position:absolute;left:12mm;top:118mm;width:116mm;background:var(--primary);color:#fff;padding:8mm 9mm 8mm;border-bottom:3mm solid var(--accent)}
+.block .k{font-size:7.8pt;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.block h1{font-family:'Montserrat';font-weight:800;font-size:22pt;line-height:1.08;margin:2mm 0 2.5mm;text-transform:uppercase}
+.block .loc{display:flex;align-items:center;gap:1.5mm;opacity:.9}
+.block .price-block{margin-top:4mm}
+.block .price{font-family:'Montserrat';font-weight:800;font-size:20pt;color:#fff}
+.block .price-note{opacity:.8;font-size:9.0pt}
+.block .old-price{color:#fff}
+.facts{position:absolute;left:138mm;right:12mm;top:156mm;display:flex;flex-direction:column;gap:3.4mm}
+.facts div{display:flex;gap:3mm;align-items:center;border-bottom:.3mm solid var(--soft);padding-bottom:2.4mm}
+.facts .ic{color:var(--accent)}
+.facts small{display:block;font-size:7.4pt;letter-spacing:.14em;text-transform:uppercase;opacity:.6;font-weight:700}
+.facts b{font-weight:700;color:var(--primary);font-size:10.5pt;line-height:1.25}
+.row{position:absolute;left:12mm;right:12mm;top:216mm;height:52mm;display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.strip{position:absolute;left:0;right:0;bottom:0;height:17mm;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:space-between;padding:0 12mm;font-weight:700;font-size:9.6pt}
+.strip span{display:flex;align-items:center;gap:2mm}
+/* page 2 */
+.side{position:absolute;left:0;top:0;bottom:0;width:72mm;background:var(--primary);color:#fff;padding:12mm 9mm;display:flex;flex-direction:column}
+.side .logochip2{background:#fff;align-self:flex-start;padding:2mm 3mm;border-radius:1mm;margin-bottom:auto}
+.side .logochip2 .logo{max-height:10mm}
+.side .logochip2 .logo-text{color:var(--primary);font-size:9.5pt}
+.side h2{font-family:'Montserrat';font-weight:800;font-size:17pt;line-height:1.1;color:var(--accent);margin-bottom:3mm}
+.side .q{font-size:10.8pt;line-height:1.5;opacity:.92;margin-bottom:6mm}
+.side .agent{display:flex;flex-direction:column}
+.side .agent-photo{height:62mm;background-size:cover;background-position:center 15%;border:1.2mm solid #fff;margin-bottom:4mm}
+.side .agent-kicker{font-size:7.6pt;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.side .agent-name{font-family:'Montserrat';font-weight:800;font-size:13pt;margin:.8mm 0}
+.side .agent-title{font-size:9.0pt;opacity:.85}
+.side .agent-badge{font-size:8.5pt;color:var(--accent);font-weight:700;margin:1mm 0 3mm}
+.side .contacts{font-size:9.0pt;gap:1.6mm}
+.side .contacts .ic{color:var(--accent)}
+.content{position:absolute;left:82mm;right:12mm;top:12mm;bottom:12mm;display:flex;flex-direction:column}
+.content h3{font-family:'Montserrat';font-weight:800;font-size:15pt;color:var(--primary);margin-bottom:3mm;display:flex;align-items:center;gap:3mm}
+.content h3::before{content:"";width:8mm;height:1.2mm;background:var(--accent)}
+.desc{max-height:92mm;overflow:hidden}
+.desc p{margin-bottom:2.2mm}
+.chips{display:flex;flex-wrap:wrap;gap:1.8mm;margin:3mm 0 6mm}
+.chips span{border:.35mm solid var(--accent);color:var(--primary);border-radius:1mm;padding:.8mm 2.6mm;font-size:9.0pt;font-weight:600}
+.gal{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr;gap:4mm;min-height:0}
+.gal .ph:first-child{grid-column:span 2}
+.gal3{position:absolute;left:12mm;right:12mm;top:12mm;bottom:28mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:4mm}
+</style></head><body>
+
+<section class="page">
+  {{ m.photo(photos[0], 'hero') }}
+  <div class="logochip">{{ m.logo(prof) }}</div>
+  <div class="block">
+    <div class="k">{{ L.for_sale }}{% if d.type %} · {{ d.type }}{% endif %}</div>
+    <h1>{{ d.title }}</h1>
+    {% if d.location %}<div class="loc">{{ m.icon('pin', 13) }}{{ d.location }}</div>{% endif %}
+    {{ m.price_block(d, L) }}
+  </div>
+  <div class="facts">
+    {% for f in facts[:5] %}<div>{{ m.icon(f.key, 22) }}<span><small>{{ f.label }}</small><b>{{ f.value }}</b></span></div>{% endfor %}
+  </div>
+  <div class="row">{% for p in photos[1:4] %}{{ m.photo(p) }}{% endfor %}</div>
+  <div class="strip"><span>{{ prof.name }}{% if prof.agency %} · {{ prof.agency }}{% endif %}</span><span>{{ m.icon('phone', 14) }}{{ prof.phone }}</span>{% if prof.email %}<span>{{ m.icon('mail', 14) }}{{ prof.email }}</span>{% endif %}</div>
+</section>
+
+<section class="page">
+  <aside class="side">
+    <div class="logochip2">{{ m.logo(prof) }}</div>
+    <h2>{{ L.contact }}</h2>
+    <div class="q">{{ prof.cta or L.cta }}</div>
+    {{ m.agent_card(prof, L) }}
+  </aside>
+  <div class="content">
+    <h3>{{ L.description }}</h3>
+    <div class="desc">{% for p in d.description %}<p>{{ p }}</p>{% endfor %}</div>
+    {% if d.features %}<div class="chips">{% for f in d.features[:10] %}<span>{{ f }}</span>{% endfor %}</div>{% endif %}
+    {% if photos|length > 4 %}<div class="gal">{% for p in photos[4:7] %}{{ m.photo(p) }}{% endfor %}</div>{% endif %}
+  </div>
+</section>
+
+{% if photos|length > 7 %}
+<section class="page">
+  <div class="gal3">{% for p in photos[7:13] %}{{ m.photo(p) }}{% endfor %}</div>
+  <div class="strip"><span>{{ prof.name }}{% if prof.agency %} · {{ prof.agency }}{% endif %}</span><span>{{ m.icon('phone', 14) }}{{ prof.phone }}</span>{% if prof.email %}<span>{{ m.icon('mail', 14) }}{{ prof.email }}</span>{% endif %}</div>
+</section>
+{% endif %}
+</body></html>

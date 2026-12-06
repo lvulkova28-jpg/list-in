@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My profile · List-In{% endblock %}
+{% block body %}
+<form class="stack" method="post" enctype="multipart/form-data" style="max-width:860px">
+  <div>
+    <div class="kicker">{% if first %}Welcome to List-In{% else %}My profile{% endif %}</div>
+    <h1>{% if first %}First, your details. You only do this once.{% else %}Your details on every brochure{% endif %}</h1>
+    <p class="note">These replace the listing agency's contacts on every brochure you make.</p>
+  </div>
+  <div class="card stack">
+    <div class="grid2">
+      <label class="f">Full name<input type="text" name="name" value="{{ p.name }}" required placeholder="Лидия Вълкова"></label>
+      <label class="f">Agency<input type="text" name="agency" value="{{ p.agency }}" placeholder="Luximmo"></label>
+      <label class="f">Job title<input type="text" name="title" value="{{ p.title }}" placeholder="Брокер недвижими имоти"></label>
+      <label class="f">Badge or award (optional)<input type="text" name="badge" value="{{ p.badge }}" placeholder="Брокер на месец март 2026"></label>
+      <label class="f">Phone<input type="tel" name="phone" value="{{ p.phone }}" placeholder="+359 888 000 000"></label>
+      <label class="f">E-mail<input type="email" name="email" value="{{ p.email }}"></label>
+      <label class="f">Website (optional)<input type="text" name="website" value="{{ p.website }}"></label>
+      <label class="f">Office address<input type="text" name="address" value="{{ p.address }}"></label>
+    </div>
+    <label class="f">Call-to-action line (optional, leave empty for the standard text in each language)
+      <textarea name="cta" rows="2">{{ p.cta }}</textarea></label>
+  </div>
+  <details class="card">
+    <summary><b>For English, German and Spanish brochures</b> (optional): your details in Latin letters</summary>
+    <div class="grid2" style="margin-top:14px">
+      <label class="f">Name<input type="text" name="name_latin" value="{{ p.name_latin }}" placeholder="Lidiya Valkova"></label>
+      <label class="f">Job title<input type="text" name="title_latin" value="{{ p.title_latin }}" placeholder="Real estate broker"></label>
+      <label class="f">Badge or award<input type="text" name="badge_latin" value="{{ p.badge_latin }}" placeholder="Broker of the Month, March 2026"></label>
+      <label class="f">Office address<input type="text" name="address_latin" value="{{ p.address_latin }}" placeholder="1 Kuzman Shapkarev St, Sofia"></label>
+    </div>
+  </details>
+  <div class="card grid2">
+    <div class="stack">
+      <h2>Your photo</h2>
+      {% if p.photo %}<img class="avatar" src="/profile-files/{{ p.photo }}" alt="Your photo">{% endif %}
+      <input type="file" name="photo" accept="image/*">
+      {% if p.photo %}<label class="note"><input type="checkbox" name="remove_photo"> Remove photo</label>{% endif %}
+      <p class="note">A portrait showing head and shoulders works best.</p>
+    </div>
+    <div class="stack">
+      <h2>Agency logo</h2>
+      {% if p.logo %}<img class="logoimg" src="/profile-files/{{ p.logo }}" alt="Logo">{% endif %}
+      <input type="file" name="logo" accept="image/*">
+      {% if p.logo %}<label class="note"><input type="checkbox" name="remove_logo"> Remove logo</label>{% endif %}
+      <p class="note">PNG or SVG with a transparent background looks best.</p>
+    </div>
+  </div>
+  <div><button class="btn primary big" type="submit">Save my details</button></div>
+</form>
+{% endblock %}
