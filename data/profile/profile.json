@@ -1,18 +1,24 @@
 {
-  "name": "Лидия Вълкова",
+  "name": "Виктория Николова",
   "title": "Брокер недвижими имоти",
-  "agency": "Luximmo",
-  "badge": "Брокер на месец март 2026",
-  "phone": "+359 888 278 289",
-  "email": "l.valkova@luximmo.com",
+  "agency": "Nova Estates",
+  "badge": "",
+  "phone": "+359 888 000 111",
+  "email": "v.nikolova@novaestates.example",
   "website": "",
-  "address": "Офис Театър „Иван Вазов“, ул. „Кузман Шапкарев“ 1, ет. 1, София",
+  "address": "бул. „Витоша“ 100, София",
   "cta": "",
   "photo": "",
   "logo": "",
-  "name_latin": "Lidiya Valkova",
+  "name_latin": "Viktoria Nikolova",
   "title_latin": "Real Estate Broker",
-  "badge_latin": "Broker of the Month, March 2026",
-  "address_latin": "Ivan Vazov Theatre office, 1 Kuzman Shapkarev St, fl. 1, Sofia",
-  "defaults": {"design": "maison", "palette": "luxe_brown", "orientation": "portrait", "lang": "bg", "watermarks": "remove"}
+  "badge_latin": "",
+  "address_latin": "100 Vitosha Blvd, Sofia",
+  "defaults": {
+    "design": "maison",
+    "palette": "luxe_brown",
+    "orientation": "portrait",
+    "lang": "bg",
+    "watermarks": "remove"
+  }
 }
