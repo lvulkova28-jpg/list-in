@@ -20,7 +20,7 @@ from werkzeug.utils import secure_filename
 
 from studio import photos as P
 from studio import render
-from studio.designs import DESIGNS, LANGUAGES, PALETTES, PARAM_ORDER, LABELS
+from studio.designs import DESIGNS, LANGUAGES, PALETTES, PARAM_ORDER, LABELS, AGENCY_KEY, palette_from_color, logo_color
 from studio.messages import client_message
 from studio.scrape import fetch_html, parse_listing
 from studio.translate import translate_listing
@@ -116,7 +116,11 @@ def apply_language(job: dict, lang: str) -> str:
 # ------------------------------------------------------------------ pages
 @app.context_processor
 def inject():
-    return {"DESIGNS": DESIGNS, "PALETTES": PALETTES, "LANGUAGES": LANGUAGES, "profile": load_profile()}
+    prof = load_profile()
+    pals = dict(PALETTES)
+    if prof.get("brand_color"):
+        pals = {AGENCY_KEY: palette_from_color(prof["brand_color"]), **pals}
+    return {"DESIGNS": DESIGNS, "PALETTES": pals, "LANGUAGES": LANGUAGES, "profile": prof}
 
 
 @app.route("/")
@@ -291,9 +295,16 @@ def profile_page():
                 if prof.get(k) and (PROFILE_DIR / prof[k]).exists():
                     (PROFILE_DIR / prof[k]).unlink()
                 prof[k] = fn
+                if k == "logo":
+                    prof["brand_color"] = logo_color(PROFILE_DIR / fn) or prof.get("brand_color", "")
             if f.get(f"remove_{k}") == "on" and prof.get(k):
                 (PROFILE_DIR / prof[k]).unlink(missing_ok=True)
                 prof[k] = ""
+        bc = (f.get("brand_color") or "").strip()
+        if f.get("brand_color_set") == "1" and re.fullmatch(r"#[0-9A-Fa-f]{6}", bc):
+            prof["brand_color"] = bc.upper()
+        if f.get("brand_color_clear") == "on":
+            prof["brand_color"] = ""
         save_profile(prof)
         return redirect(url_for("home"))
     return render_template("profile.html", p=prof, first=request.args.get("first"))

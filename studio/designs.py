@@ -7,11 +7,69 @@ DESIGNS = {
     "noir": {"name": "Noir", "desc": "Black and white editorial, big headlines, photo mosaic (portrait)"},
 }
 
+# palettes that were removed: old jobs fall back to the nearest one
+PALETTE_ALIASES = {"scheme3": "forest_sand", "navy_orange": "scheme1", "teal_coral": "scheme2",
+                   "charcoal_gold": "mono_blue", "burgundy_blush": "bordeaux_cream"}
+AGENCY_KEY = "agency"
+
+
+def _hex(rgb):
+    return "#%02X%02X%02X" % tuple(max(0, min(255, round(c * 255))) for c in rgb)
+
+
+def palette_from_color(hex_color: str) -> dict:
+    """Build a full palette from one brand colour (e.g. taken from the agency logo)."""
+    import colorsys
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hue, light, sat = colorsys.rgb_to_hls(r, g, b)
+    grey = sat < 0.12
+    if light < 0.42:  # dark brand colour: it leads, a lighter tone of it is the accent
+        primary = (r, g, b)
+        accent = colorsys.hls_to_rgb(hue, 0.55, 0.0 if grey else min(max(sat, 0.4), 0.5))
+    else:             # bright brand colour: it is the accent, a deep tone of it leads
+        primary = colorsys.hls_to_rgb(hue, 0.2, 0.0 if grey else 0.3)
+        accent = (r, g, b)
+    soft = colorsys.hls_to_rgb(hue, 0.93, 0.0 if grey else 0.35)
+    mid = colorsys.hls_to_rgb(hue, 0.6, 0.0 if grey else 0.25)
+    ink = colorsys.hls_to_rgb(hue, 0.13, 0.0 if grey else 0.25)
+    ar, ag, ab = accent
+    lum = 0.2126 * ar + 0.7152 * ag + 0.0722 * ab
+    pal = {"name": "My agency colour", "primary": _hex(primary), "accent": _hex(accent), "soft": _hex(soft),
+           "mid": _hex(mid), "paper": "#FFFFFF", "ink": _hex(ink), "brand": "#" + h.upper()}
+    if lum > 0.55:
+        pal["on_accent"] = _hex(primary)
+    return pal
+
+
+def logo_color(path) -> str:
+    """Main colour of a logo image (PNG/JPG/WebP), ignoring white/transparent background. '' if none."""
+    try:
+        from PIL import Image
+        import colorsys
+        from collections import Counter
+        im = Image.open(path).convert("RGBA")
+        im.thumbnail((96, 96))
+        px = [p[:3] for p in im.getdata() if p[3] > 128 and not all(c > 232 for c in p[:3])]
+        if not px:
+            return ""
+        def sat(p):
+            return colorsys.rgb_to_hls(*(c / 255 for c in p))[2]
+        strong = [p for p in px if sat(p) > 0.25 and 20 < sum(p) / 3 < 235]
+        pool = strong if len(strong) > 0.02 * len(px) else px
+        q = Counter((p[0] // 16, p[1] // 16, p[2] // 16) for p in pool).most_common(1)[0][0]
+        group = [p for p in pool if (p[0] // 16, p[1] // 16, p[2] // 16) == q]
+        avg = [sum(c[i] for c in group) / len(group) for i in range(3)]
+        return "#%02X%02X%02X" % tuple(round(v) for v in avg)
+    except Exception:
+        return ""
+
 # primary = dark brand colour, accent = highlight, soft = light tint, paper = page, ink = text
 PALETTES = {
     "scheme1": {"name": "Navy & Yellow (scheme 1)", "primary": "#343752", "accent": "#FAD12B", "on_accent": "#343752", "soft": "#E4ECF4", "mid": "#90ACC7", "paper": "#FFFFFF", "ink": "#23253A"},
     "scheme2": {"name": "Teal & Taupe (scheme 2)", "primary": "#075773", "accent": "#A5978A", "soft": "#ECEAE7", "mid": "#79868D", "paper": "#FFFFFF", "ink": "#1F2B31"},
-    "scheme3": {"name": "Olive & Lime (scheme 3)", "primary": "#4A4C40", "accent": "#ACB914", "on_accent": "#2E3028", "soft": "#EEF0DD", "mid": "#354460", "paper": "#FFFFFF", "ink": "#2A2C24"},
+    "bordeaux_cream": {"name": "Bordeaux & Cream", "primary": "#7E272B", "accent": "#BF9E4F", "soft": "#EFE6D8", "mid": "#B07A6E", "paper": "#F7F5EE", "ink": "#2A1416"},
+    "navy_red": {"name": "Navy & Red", "primary": "#1E2939", "accent": "#C8202F", "soft": "#E6E9EF", "mid": "#6B7A90", "paper": "#FFFFFF", "ink": "#1A2230"},
     "luxe_brown": {"name": "Luxe Brown", "primary": "#4A3426", "accent": "#B08D57", "soft": "#F1E9DD", "mid": "#C9B08A", "paper": "#FBF8F3", "ink": "#2B2019"},
     "forest_sand": {"name": "Forest & Sand", "primary": "#1F3B2D", "accent": "#C8A97E", "soft": "#ECE6DA", "mid": "#7F9A86", "paper": "#FFFFFF", "ink": "#1D2A22"},
     "mono_blue": {"name": "Black & Steel Blue", "primary": "#121212", "accent": "#56708F", "soft": "#ECEEF1", "mid": "#8E9AAB", "paper": "#FFFFFF", "ink": "#161616"},

@@ -44,6 +44,14 @@
       <input type="file" name="logo" accept="image/*">
       {% if p.logo %}<label class="note"><input type="checkbox" name="remove_logo"> Remove logo</label>{% endif %}
       <p class="note">PNG or SVG with a transparent background looks best.</p>
+      <h2 style="margin-top:10px">My agency colour</h2>
+      <p class="note">Taken automatically from your logo (PNG or JPG). It appears first in the colour list as <b>My agency colour</b>. You can change it here.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="color" name="brand_color" value="{{ p.brand_color or '#2B2D31' }}" oninput="this.form.brand_color_set.value='1'" style="width:56px;height:40px;padding:0;border:1px solid #ccc">
+        <input type="hidden" name="brand_color_set" value="0">
+        <span class="note">{% if p.brand_color %}Current: {{ p.brand_color }}{% else %}Not set yet{% endif %}</span>
+        {% if p.brand_color %}<label class="note"><input type="checkbox" name="brand_color_clear"> Don't use an agency colour</label>{% endif %}
+      </div>
     </div>
   </div>
   <div><button class="btn primary big" type="submit">Save my details</button></div>

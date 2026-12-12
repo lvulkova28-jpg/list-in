@@ -23,7 +23,12 @@ def build_context(job: dict, profile: dict, static_base: str, job_base: str, pro
     lang = job.get("lang", "bg")
     L = LABELS[lang]
     d = dict(job["listing"])
-    P = PALETTES.get(job.get("palette"), PALETTES["scheme1"])
+    from .designs import PALETTE_ALIASES, AGENCY_KEY, palette_from_color
+    pkey = PALETTE_ALIASES.get(job.get("palette"), job.get("palette"))
+    if pkey == AGENCY_KEY and profile.get("brand_color"):
+        P = palette_from_color(profile["brand_color"])
+    else:
+        P = PALETTES.get(pkey, PALETTES["scheme1"])
 
     # prices / discount (from the luximmo-offer skill: crossed-out old price, % badge, saving)
     from .scrape import fmt_money
