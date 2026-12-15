@@ -17,8 +17,8 @@
 .block .price{font-family:'Montserrat';font-weight:800;font-size:21.6pt;color:#fff}
 .block .price-note{opacity:.8;font-size:10.8pt}
 .block .old-price{color:#fff}
-.facts{position:absolute;left:138mm;right:12mm;top:156mm;display:flex;flex-direction:column;gap:3.4mm}
-.facts div{display:flex;gap:3mm;align-items:center;border-bottom:.3mm solid var(--soft);padding-bottom:2.4mm}
+.facts{position:absolute;left:138mm;right:12mm;top:156mm;display:flex;flex-direction:column;gap:2.6mm}
+.facts div{display:flex;gap:3mm;align-items:center;border-bottom:.3mm solid var(--soft);padding-bottom:2mm}
 .facts .ic{color:var(--accent)}
 .facts small{display:block;font-size:8.9pt;letter-spacing:.14em;text-transform:uppercase;opacity:.6;font-weight:700}
 .facts b{font-weight:700;color:var(--primary);font-size:12.6pt;line-height:1.25}
@@ -62,7 +62,7 @@
     {{ m.price_block(d, L) }}
   </div>
   <div class="facts">
-    {% for f in facts[:5] %}<div>{{ m.icon(f.key, 22) }}<span><small>{{ f.label }}</small><b>{{ f.value }}</b></span></div>{% endfor %}
+    {% for f in facts[:4] %}<div>{{ m.icon(f.key, 22) }}<span><small>{{ f.label }}</small><b>{{ f.value }}</b></span></div>{% endfor %}
   </div>
   <div class="row">{% for p in photos[1:4] %}{{ m.photo(p) }}{% endfor %}</div>
   <div class="strip"><span>{{ prof.name }}{% if prof.agency %} · {{ prof.agency }}{% endif %}</span><span>{{ m.icon('phone', 14) }}{{ prof.phone }}</span>{% if prof.email %}<span>{{ m.icon('mail', 14) }}{{ prof.email }}</span>{% endif %}</div>
