@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0 \
 
 COPY . .
 # Seed the demo profile (fictional broker) into the data folder on first start
-RUN mkdir -p /var/data/list-in/profile && cp data/profile/profile.json /var/data/list-in/profile/
+RUN mkdir -p /var/data/list-in/profile && cp data/profile/* /var/data/list-in/profile/
 
 # Render sets $PORT. One worker (Chromium is memory hungry), a few threads,
 # long timeout because making a brochure downloads and processes photos.
