@@ -292,7 +292,12 @@ def job_pdf(jid):
     d = job_dir(jid)
     html_path = d / "brochure.html"
     html_path.write_text(_html(job, "file"), "utf-8")
-    name = re.sub(r"[^\w\-]+", "-", f"List-In {job['listing'].get('title', 'brochure')} {job['lang']}", flags=re.U).strip("-")
+    # Rule: the file name never carries the original agency's name or site
+    from studio.cleantext import clean_line
+    lst = job["listing"]
+    title = clean_line(lst.get("title", "") or "brochure",
+                       [job.get("original", {}).get("source_agency", ""), job.get("original", {}).get("site", ""), job.get("credit", "")])
+    name = re.sub(r"[^\w\-]+", "-", f"List-In {title or 'brochure'} {job['lang']}", flags=re.U).strip("-")[:120]
     pdf_path = d / f"{name}.pdf"
     render.html_to_pdf(str(html_path), str(pdf_path), landscape=job.get("orientation") == "landscape")
     # Open the PDF in the browser (inline) instead of a silent download:
