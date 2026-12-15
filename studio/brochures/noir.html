@@ -3,57 +3,58 @@
 {{ m.base_css(P) }}
 <style>
 @page{size:A4;margin:0}
-.page{width:210mm;height:297mm;font-family:'Manrope',sans-serif;font-size:10.1pt;line-height:1.5;color:#161616;background:#fff}
+.page{width:210mm;height:297mm;font-family:'Manrope',sans-serif;font-size:12.1pt;line-height:1.5;color:#161616;background:#fff}
 .blk{background:var(--primary);color:#fff}
 .ph figcaption{position:absolute;left:2.5mm;bottom:1.8mm;color:#fff;opacity:.85;text-shadow:0 0 3px rgba(0,0,0,.7);padding:0;max-width:90%}
 .ph-img{height:100%}
 .ph{position:absolute}
 .cell{position:absolute;overflow:hidden}
-.qm{font-family:'Montserrat';font-weight:900;font-size:30pt;line-height:.7;color:var(--accent);height:8mm}
-.lab{font-size:7.4pt;letter-spacing:.2em;text-transform:uppercase;font-weight:800;opacity:.6}
+.qm{font-family:'Montserrat';font-weight:900;font-size:32.4pt;line-height:.7;color:var(--accent);height:8mm}
+.lab{font-size:8.9pt;letter-spacing:.2em;text-transform:uppercase;font-weight:800;opacity:.6}
 .head{font-family:'Montserrat';text-transform:uppercase;letter-spacing:-.01em;line-height:.98}
 .head span{display:block;font-weight:400}
 .head b{display:block;font-weight:800}
-.logo{max-height:9mm;max-width:38mm}
+.logo{max-height:13.5mm;max-width:57mm}
 .chip{background:#fff;padding:2mm 3mm;display:inline-flex}
-.chip .logo-text{color:var(--primary);font-size:9.4pt}
+.chip .logo-text{color:var(--primary);font-size:11.3pt}
 /* ---------- page 1 ---------- */
 .p1-hero{left:0;top:0;width:126mm;height:170mm}
 .p1-side{left:126mm;top:0;right:0;height:170mm;padding:11mm 9mm 9mm;display:flex;flex-direction:column}
-.p1-side .tagline{font-size:7.8pt;letter-spacing:.24em;text-transform:uppercase;font-weight:800;color:var(--accent);margin-top:auto}
+.p1-side .tagline{font-size:9.4pt;letter-spacing:.24em;text-transform:uppercase;font-weight:800;color:var(--accent);margin-top:auto}
 .p1-side .head{font-size:23pt;margin-top:2.5mm;overflow-wrap:anywhere}
-.p1-side .loc{display:flex;gap:1.6mm;align-items:flex-start;margin-top:4mm;font-size:9.4pt;opacity:.8}
+.p1-side .loc{display:flex;gap:1.6mm;align-items:flex-start;margin-top:4mm;font-size:11.3pt;opacity:.8}
 .p1-side .loc .ic{color:var(--accent);margin-top:.3mm}
 .p1-side .rule{height:.3mm;background:rgba(255,255,255,.25);margin:7mm 0 6mm}
-.p1-side .price{font-family:'Montserrat';font-weight:700;font-size:21pt;line-height:1.05;color:#fff;margin-top:1mm}
-.p1-side .price-note{font-size:8.3pt;opacity:.65;margin-top:1mm}
-.p1-side .old-price{color:#fff;font-size:9.6pt;margin-top:1mm}
-.p1-side .saving{font-size:8.7pt;padding:.8mm 2.4mm}
-.p1-side .area{font-family:'Montserrat';font-weight:700;font-size:19pt;line-height:1.05;margin-top:1mm}
+.p1-side .price{font-family:'Montserrat';font-weight:700;font-size:22.7pt;line-height:1.05;color:#fff;margin-top:1mm}
+.p1-side .price-note{font-size:10pt;opacity:.65;margin-top:1mm}
+.p1-side .old-price{color:#fff;font-size:11.5pt;margin-top:1mm}
+.p1-side .saving{font-size:10.4pt;padding:.8mm 2.4mm}
+.p1-side .area{font-family:'Montserrat';font-weight:700;font-size:20.5pt;line-height:1.05;margin-top:1mm}
 .p1-a{left:0;top:170mm;width:63mm;height:62mm}
 .p1-b{left:63mm;top:170mm;width:63mm;height:62mm}
 .p1-facts{left:126mm;top:170mm;right:0;height:62mm;background:var(--accent);color:var(--on-accent);padding:7mm 9mm}
 .p1-facts ul{list-style:none;display:flex;flex-direction:column;gap:2.2mm;margin-top:3mm}
-.p1-facts li{display:flex;justify-content:space-between;gap:3mm;border-bottom:.25mm solid rgba(255,255,255,.3);padding-bottom:1.4mm;font-size:9.2pt}
+.p1-facts li{display:flex;justify-content:space-between;gap:3mm;border-bottom:.25mm solid rgba(255,255,255,.3);padding-bottom:1.4mm;font-size:11pt}
 .p1-facts li span{opacity:.8}
 .p1-facts li b{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38mm}
-.p1-low{left:12mm;right:12mm;top:241mm;bottom:9mm;display:grid;grid-template-columns:1fr 70mm;gap:9mm}
-.p1-low .lead{font-size:9.6pt;color:#3a3a3a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical}
+.p1-low{left:12mm;right:12mm;top:241mm;bottom:9mm;display:grid;grid-template-columns:1fr 84mm;gap:7mm}
+.p1-low .lead{font-size:11.5pt;line-height:1.5;color:#3a3a3a;overflow:hidden;max-height:12em}
 .p1-low .lead p{display:inline}
 .agent-mini{display:flex;gap:3.5mm;align-items:center;border-left:.3mm solid #dcdcdc;padding-left:6mm}
 .agent-mini .av{width:20mm;height:24mm;background-size:cover;background-position:center 15%;flex:none;filter:grayscale(.15)}
-.agent-mini b{display:block;font-family:'Montserrat';font-weight:700;font-size:11.8pt;line-height:1.15}
-.agent-mini small{display:block;font-size:8.1pt;color:#6b6b6b;margin:.6mm 0 1.6mm}
-.agent-mini div div{display:flex;gap:1.6mm;align-items:center;font-size:8.7pt;font-weight:600}
+.agent-mini b{display:block;font-family:'Montserrat';font-weight:700;font-size:13pt;line-height:1.15}
+.agent-mini>div:last-child{min-width:0;overflow:hidden}
+.agent-mini small{display:block;font-size:9.7pt;color:#6b6b6b;margin:.6mm 0 1.6mm}
+.agent-mini div div{display:flex;gap:1.6mm;align-items:center;font-size:9.8pt;font-weight:600}
 .agent-mini .ic{color:var(--accent)}
 /* ---------- page 2 ---------- */
 .p2-top{left:12mm;top:12mm;width:74mm;height:100mm}
-.p2-top .head{font-size:24pt;margin-top:4mm;color:var(--primary)}
-.p2-top .desc{margin-top:6mm;font-size:9.7pt;color:#333;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:11;-webkit-box-orient:vertical;overflow:hidden}
+.p2-top .head{font-size:25.9pt;margin-top:4mm;color:var(--primary)}
+.p2-top .desc{margin-top:6mm;font-size:11.6pt;line-height:1.5;color:#333;white-space:pre-line;overflow:hidden;max-height:16.5em}
 .p2-big{left:96mm;top:0;right:0;height:118mm}
 .p2-band{left:0;top:118mm;right:0;height:62mm;padding:9mm 12mm;display:grid;grid-template-columns:52mm 1fr;gap:8mm}
-.p2-band .head{font-size:17pt}
-.p2-band ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm;font-size:9.4pt;align-content:start}
+.p2-band .head{font-size:18.4pt}
+.p2-band ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm;font-size:11.3pt;align-content:start}
 .p2-band li{display:flex;gap:2mm;align-items:flex-start;line-height:1.35}
 .p2-band .ic{color:var(--accent);margin-top:.2mm}
 .p2-c{left:0;top:180mm;width:70mm;height:56mm}
@@ -63,18 +64,18 @@
 .p2-agent .pic{background-size:cover;background-position:center 15%;background-color:var(--soft)}
 .p2-agent .who{padding:7mm 8mm;display:flex;flex-direction:column;justify-content:center}
 .p2-agent .who .lab{color:var(--accent);opacity:1}
-.p2-agent .who b{font-family:'Montserrat';font-weight:800;font-size:14pt;text-transform:uppercase;line-height:1.1;margin:1.2mm 0}
-.p2-agent .who small{font-size:8.7pt;color:#666}
-.p2-agent .who .bd{font-size:8.3pt;color:var(--accent);font-weight:700;margin-top:1mm}
-.p2-agent .ct{background:var(--primary);color:#fff;padding:7mm 9mm;display:flex;flex-direction:column;justify-content:center;gap:1.8mm;font-size:9.2pt}
+.p2-agent .who b{font-family:'Montserrat';font-weight:800;font-size:15.1pt;text-transform:uppercase;line-height:1.1;margin:1.2mm 0}
+.p2-agent .who small{font-size:10.4pt;color:#666}
+.p2-agent .who .bd{font-size:10pt;color:var(--accent);font-weight:700;margin-top:1mm}
+.p2-agent .ct{background:var(--primary);color:#fff;padding:7mm 9mm;display:flex;flex-direction:column;justify-content:center;gap:1.8mm;font-size:11pt}
 .p2-agent .ct div{display:flex;align-items:center;gap:2mm}
 .p2-agent .ct .ic{color:var(--accent)}
-.p2-agent .ct p{font-size:8.7pt;opacity:.75;margin-bottom:1.5mm;line-height:1.4}
+.p2-agent .ct p{font-size:10.4pt;opacity:.75;margin-bottom:1.5mm;line-height:1.4}
 /* ---------- page 3 ---------- */
 .p3{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
 .p3 .ph{position:relative}
 .p3 .t{padding:12mm;display:flex;flex-direction:column;justify-content:flex-end}
-.p3 .t .head{font-size:26pt}
+.p3 .t .head{font-size:28.1pt}
 .p3 .t .chip{align-self:flex-start;margin-bottom:auto}
 </style></head><body>
 {% set words = (d.title or '').split(' ') %}
@@ -86,7 +87,7 @@
   <div class="cell p1-side blk">
     <div><span class="chip">{{ m.logo(prof) }}</span></div>
     <div class="tagline">{{ L.for_sale }}{% if d.type and d.type|lower not in (d.title or '')|lower %} · {{ d.type }}{% endif %}</div>
-    <div class="head">{% if words|length > 1 %}{{ title() }}{% else %}<b>{{ d.title }}</b>{% endif %}</div>
+    <div class="head" data-lines="5">{% if words|length > 1 %}{{ title() }}{% else %}<b>{{ d.title }}</b>{% endif %}</div>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 12) }}<span>{{ d.location }}</span></div>{% endif %}
     <div class="rule"></div>
     <div class="lab">{{ L.price }}</div>
@@ -105,7 +106,7 @@
       {% if prof.photo_url %}<div class="av" style="background-image:url('{{ prof.photo_url }}')"></div>{% endif %}
       <div><b>{{ prof.name }}</b><small>{{ prof.title }}{% if prof.title and prof.agency %}, {% endif %}{{ prof.agency }}</small>
         {% if prof.phone %}<div>{{ m.icon('phone', 11) }}{{ prof.phone }}</div>{% endif %}
-        {% if prof.email %}<div>{{ m.icon('mail', 11) }}{{ prof.email }}</div>{% endif %}</div>
+        {% if prof.email %}<div data-lines="1" style="white-space:nowrap">{{ m.icon('mail', 11) }}{{ prof.email }}</div>{% endif %}</div>
     </div>
   </div>
 </section>
@@ -141,7 +142,7 @@
 {% if g|length >= 2 %}
 <section class="page">
   <div class="p3">
-    <div class="t blk"><span class="chip">{{ m.logo(prof) }}</span><div class="qm">“</div><div class="head" style="margin-top:3mm"><b>{{ L.gallery }}</b></div><div style="margin-top:3mm;font-size:9.4pt;opacity:.75">{{ d.title }}{% if d.location %} · {{ d.location }}{% endif %}</div></div>
+    <div class="t blk"><span class="chip">{{ m.logo(prof) }}</span><div class="qm">“</div><div class="head" style="margin-top:3mm"><b>{{ L.gallery }}</b></div><div style="margin-top:3mm;font-size:11.3pt;opacity:.75">{{ d.title }}{% if d.location %} · {{ d.location }}{% endif %}</div></div>
     {% for p in g %}{{ m.photo(p) }}{% endfor %}
     {% if g|length < 5 %}{% for i in range(5 - g|length) %}<div class="{% if loop.index is odd %}blk{% endif %}" style="{% if loop.index is even %}background:var(--accent){% endif %}"></div>{% endfor %}{% endif %}
   </div>

@@ -32,3 +32,7 @@ Before you send: confirm availability and price with the listing agency, and che
 ## Where things are kept
 
 Everything stays on your computer in the `data` folder: your profile in `data/profile`, every brochure in `data/jobs`.
+
+## Online version (Render)
+
+The repo also runs as a web service (`Dockerfile` + `render.yaml`). Set the `LISTIN_PASSWORD` environment variable in Render: a login page then asks for that password once (remembered for 30 days). On Render's free plan the server sleeps after 15 minutes without visits (the first page then takes about a minute) and its files are wiped on every restart or redeploy, so the profile goes back to the demo broker and old brochures disappear. A paid plan with a disk keeps them.

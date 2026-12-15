@@ -35,6 +35,39 @@ for d in (PROFILE_DIR, JOBS):
 PORT = int(os.environ.get("LISTIN_PORT", "5077"))
 app = Flask(__name__, template_folder="ui", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024
+app.config["PERMANENT_SESSION_LIFETIME"] = 60 * 60 * 24 * 30
+
+# Online use: when LISTIN_PASSWORD is set, a login page asks for that password
+# once (remembered for 30 days). Locally it is not set, so nothing changes on a computer.
+PASSWORD = os.environ.get("LISTIN_PASSWORD", "")
+
+
+app.secret_key = os.environ.get("LISTIN_SECRET") or (PASSWORD + "-list-in-session")
+
+
+@app.before_request
+def _require_password():
+    from flask import session
+    if not PASSWORD or session.get("ok") or request.path in ("/healthz", "/login") \
+            or request.path.startswith("/static/"):
+        return None
+    return redirect(url_for("login", next=request.path))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    import hmac
+    from flask import session
+    err = ""
+    if request.method == "POST":
+        if hmac.compare_digest((request.form.get("password") or "").strip(), PASSWORD):
+            session["ok"] = True
+            session.permanent = True
+            nxt = request.args.get("next") or "/"
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else "/")
+        err = "Грешна парола. Опитайте пак."
+    return render_template("login.html", err=err)
+
 
 DEFAULT_PROFILE = {
     "name": "", "title": "", "agency": "", "badge": "", "phone": "", "email": "",
@@ -121,6 +154,11 @@ def inject():
     if prof.get("brand_color"):
         pals = {AGENCY_KEY: palette_from_color(prof["brand_color"]), **pals}
     return {"DESIGNS": DESIGNS, "PALETTES": pals, "LANGUAGES": LANGUAGES, "profile": prof}
+
+
+@app.route("/healthz")
+def healthz():
+    return "ok"
 
 
 @app.route("/")
@@ -254,10 +292,19 @@ def job_pdf(jid):
     d = job_dir(jid)
     html_path = d / "brochure.html"
     html_path.write_text(_html(job, "file"), "utf-8")
-    name = re.sub(r"[^\w\-]+", "-", f"List-In {job['listing'].get('title', 'brochure')} {job['lang']}", flags=re.U).strip("-")
+    # Rule: the file name never carries the original agency's name or site
+    from studio.cleantext import clean_line
+    lst = job["listing"]
+    title = clean_line(lst.get("title", "") or "brochure",
+                       [job.get("original", {}).get("source_agency", ""), job.get("original", {}).get("site", ""), job.get("credit", "")])
+    name = re.sub(r"[^\w\-]+", "-", f"List-In {title or 'brochure'} {job['lang']}", flags=re.U).strip("-")[:120]
     pdf_path = d / f"{name}.pdf"
     render.html_to_pdf(str(html_path), str(pdf_path), landscape=job.get("orientation") == "landscape")
-    return send_file(pdf_path, as_attachment=True, download_name=pdf_path.name)
+    # Open the PDF in the browser (inline) instead of a silent download:
+    # on iPhone/iPad Safari an attachment only shows a tiny download icon.
+    # From the PDF view the broker can share, save to Files or print.
+    return send_file(pdf_path, mimetype="application/pdf", as_attachment=request.args.get("dl") == "1",
+                     download_name=pdf_path.name)
 
 
 @app.route("/job/<jid>/delete", methods=["POST"])
@@ -315,7 +362,7 @@ def main():
     if os.environ.get("LISTIN_NO_BROWSER") != "1":
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     print(f"\n  List-In is running at {url}\n  Keep this window open while you work. Close it to stop List-In.\n")
-    app.run(host="127.0.0.1", port=PORT, debug=False, threaded=True)
+    app.run(host=os.environ.get("LISTIN_HOST", "127.0.0.1"), port=PORT, debug=False, threaded=True)
 
 
 if __name__ == "__main__":

@@ -104,12 +104,16 @@ def render_html(job: dict, profile: dict, static_base: str, job_base: str, profi
 
 
 # ------------------------------------------------------------ browser
+# Small servers (e.g. Render free, 512 MB) need Chromium kept lean.
+_ARGS = ["--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"] if os.environ.get("LISTIN_SERVER") == "1" else []
+
+
 def _launch(p):
     exe = os.environ.get("CHROMIUM_PATH")
     if exe:
-        return p.chromium.launch(executable_path=exe)
+        return p.chromium.launch(executable_path=exe, args=_ARGS)
     try:
-        return p.chromium.launch()
+        return p.chromium.launch(args=_ARGS)
     except Exception:
         # Fall back to an installed Chrome / Edge on the computer
         for ch in ("chrome", "msedge"):
@@ -120,6 +124,14 @@ def _launch(p):
         raise
 
 
+def _wait_fit(page):
+    """Wait until the page has trimmed overflowing text to whole sentences."""
+    try:
+        page.wait_for_function("window.__fitDone === true", timeout=8000)
+    except Exception:
+        pass
+
+
 def html_to_pdf(html_path: str, pdf_path: str, landscape: bool = False) -> str:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
@@ -127,6 +139,7 @@ def html_to_pdf(html_path: str, pdf_path: str, landscape: bool = False) -> str:
         page = b.new_page()
         page.goto(Path(html_path).resolve().as_uri(), wait_until="networkidle")
         page.evaluate("document.fonts.ready")
+        _wait_fit(page)
         page.pdf(path=pdf_path, prefer_css_page_size=True, print_background=True,
                  landscape=landscape, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
         b.close()
@@ -139,6 +152,7 @@ def html_to_png(html_path: str, png_path: str, width=900) -> str:
         b = _launch(p)
         page = b.new_page(viewport={"width": width, "height": 1200})
         page.goto(Path(html_path).resolve().as_uri(), wait_until="networkidle")
+        _wait_fit(page)
         page.screenshot(path=png_path, full_page=True)
         b.close()
     return png_path

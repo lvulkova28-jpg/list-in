@@ -3,44 +3,44 @@
 {{ m.base_css(P) }}
 <style>
 @page{size:A4 landscape;margin:0}
-.page{width:297mm;height:210mm;font-family:'Manrope',sans-serif;font-size:10.1pt;line-height:1.5}
+.page{width:297mm;height:210mm;font-family:'Manrope',sans-serif;font-size:12.1pt;line-height:1.5}
 .accent-top{position:absolute;left:0;top:0;width:140mm;height:9mm;background:var(--accent)}
 .l{position:absolute;left:14mm;top:20mm;width:112mm;bottom:20mm;display:flex;flex-direction:column}
-.l .logo{max-height:13mm}
-.l .logo-text{color:var(--primary);font-size:12.3pt}
-.l h1{font-family:'Montserrat';font-weight:800;font-size:25pt;line-height:1.08;color:var(--primary);margin-top:9mm}
-.l .k{color:var(--accent);font-family:'Montserrat';font-weight:700;font-size:13pt;margin-top:1mm}
+.l .logo{max-height:19.5mm}
+.l .logo-text{color:var(--primary);font-size:13.3pt}
+.l h1{font-family:'Montserrat';font-weight:800;font-size:27pt;line-height:1.08;color:var(--primary);margin-top:9mm}
+.l .k{color:var(--accent);font-family:'Montserrat';font-weight:700;font-size:14pt;margin-top:1mm}
 .l .bar{width:16mm;height:1mm;background:var(--accent);margin:4mm 0}
 .l .loc{display:flex;align-items:center;gap:1.5mm;font-weight:600;color:var(--primary)}
-.l .lead{margin-top:3mm;overflow:hidden;opacity:.85;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9}
+.l .lead{margin-top:3mm;overflow:hidden;opacity:.85;max-height:13.5em}
 .l .lead p{margin-bottom:2mm}
 .hero{position:absolute;left:140mm;right:0;top:0;height:150mm}
 .hero figcaption{position:absolute;right:3mm;top:2mm;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.7)}
 .pbox{position:absolute;left:140mm;top:112mm;width:84mm;background:var(--primary);color:#fff;padding:6mm 7mm}
-.pbox small{font-size:7.8pt;letter-spacing:.16em;text-transform:uppercase;opacity:.8;font-weight:700}
-.pbox .price{font-family:'Montserrat';font-weight:800;font-size:22pt;color:#fff;line-height:1.1}
-.pbox .price-note{font-size:8.5pt;opacity:.8}
+.pbox small{font-size:9.4pt;letter-spacing:.16em;text-transform:uppercase;opacity:.8;font-weight:700}
+.pbox .price{font-family:'Montserrat';font-weight:800;font-size:23.8pt;color:#fff;line-height:1.1}
+.pbox .price-note{font-size:10.2pt;opacity:.8}
 .pbox .old-price{color:#fff}
 .facts{position:absolute;left:140mm;right:12mm;top:158mm;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm 5mm}
 .facts div{display:flex;gap:2mm;align-items:center}
 .facts .ic{color:var(--accent)}
-.facts small{display:block;font-size:7.2pt;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:700}
-.facts b{font-size:9.6pt;color:var(--primary);line-height:1.2;display:block}
-.bottom{position:absolute;left:0;right:0;bottom:0;height:12mm;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;gap:10mm;padding:0 14mm;font-weight:700;font-size:9.4pt}
+.facts small{display:block;font-size:8.6pt;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:700}
+.facts b{font-size:11.5pt;color:var(--primary);line-height:1.2;display:block}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:12mm;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;gap:10mm;padding:0 14mm;font-weight:700;font-size:11.3pt}
 .bottom span{display:flex;align-items:center;gap:2mm}
 /* page 2 */
 .panel{position:absolute;left:0;top:0;bottom:12mm;width:104mm;background:var(--primary);color:#fff;padding:12mm 12mm}
 .panel .agent{display:flex;flex-direction:column}
 .panel .agent-photo{width:44mm;height:56mm;background-size:cover;background-position:center 15%;border:1mm solid #fff;margin-bottom:4mm}
-.panel .agent-kicker{font-size:7.6pt;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800}
-.panel .agent-name{font-family:'Montserrat';font-weight:800;font-size:15pt;margin:.6mm 0}
-.panel .agent-title{font-size:9.0pt;opacity:.85}
-.panel .agent-badge{font-size:8.5pt;color:var(--accent);font-weight:700;margin:1mm 0 3mm}
-.panel .contacts{font-size:9.2pt;gap:1.6mm}
+.panel .agent-kicker{font-size:9.1pt;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.panel .agent-name{font-family:'Montserrat';font-weight:800;font-size:16.2pt;margin:.6mm 0}
+.panel .agent-title{font-size:10.8pt;opacity:.85}
+.panel .agent-badge{font-size:10.2pt;color:var(--accent);font-weight:700;margin:1mm 0 3mm}
+.panel .contacts{font-size:11pt;gap:1.6mm}
 .panel .contacts .ic{color:var(--accent)}
-.panel .q{margin-top:6mm;font-size:10.5pt;opacity:.92;border-left:1mm solid var(--accent);padding-left:3mm}
+.panel .q{margin-top:6mm;font-size:12.6pt;opacity:.92;border-left:1mm solid var(--accent);padding-left:3mm}
 .c{position:absolute;left:114mm;right:12mm;top:12mm;bottom:22mm;display:flex;flex-direction:column}
-.c h3{font-family:'Montserrat';font-weight:800;font-size:15pt;color:var(--primary);margin-bottom:3mm}
+.c h3{font-family:'Montserrat';font-weight:800;font-size:16.2pt;color:var(--primary);margin-bottom:3mm}
 .checks{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 6mm;margin-bottom:4mm}
 .checks li{display:flex;gap:2mm;align-items:flex-start}
 .checks .ic{color:var(--accent);margin-top:.4mm}
@@ -54,7 +54,7 @@
   <div class="accent-top"></div>
   <div class="l">
     {{ m.logo(prof) }}
-    <h1>{{ d.title }}</h1>
+    <h1 data-lines="4">{{ d.title }}</h1>
     <div class="k">{{ L.for_sale }}</div>
     <div class="bar"></div>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 13) }}{{ d.location }}</div>{% endif %}

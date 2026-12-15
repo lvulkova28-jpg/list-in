@@ -64,6 +64,66 @@
 
 {% macro base_css(P) -%}
 <link rel="stylesheet" href="{{ static }}/fonts/fonts.css">
+<script>
+/* Text boxes have a fixed size. If the text does not fit, it ends after the last
+   whole sentence that fits: never cut mid-sentence, never running under a photo. */
+(function(){
+  function bottomOf(el){var r=document.createRange();r.selectNodeContents(el);var b=0,rs=r.getClientRects();for(var i=0;i<rs.length;i++)b=Math.max(b,rs[i].bottom);return b;}
+  function rightOf(el){var r=document.createRange();r.selectNodeContents(el);var m=0,rs=r.getClientRects();for(var i=0;i<rs.length;i++)m=Math.max(m,rs[i].right);return m;}
+  function limitOf(el){
+    var box=el.getBoundingClientRect(),lim=box.bottom,page=el.closest('.page')||document;
+    for(var a=el.parentElement;a&&a!==document.body;a=a.parentElement){
+      var cs=getComputedStyle(a);
+      if(cs.overflow!=='visible'||cs.overflowY!=='visible'){var ar=a.getBoundingClientRect();var pb=parseFloat(cs.paddingBottom)||0;lim=Math.min(lim,ar.bottom-pb);}
+    }
+    page.querySelectorAll('.ph,.ph-img,img:not(.logo)').forEach(function(ph){
+      var r=ph.getBoundingClientRect();
+      if(r.width<5||r.height<5)return;
+      if(r.left<box.right-1&&r.right>box.left+1&&r.top>box.top+4&&r.top<lim)lim=r.top-2;
+    });
+    return lim;
+  }
+  function over(el,lim){
+    var box=el.getBoundingClientRect();
+    return el.scrollHeight>el.clientHeight+1||rightOf(el)>box.right+1||bottomOf(el)>lim+0.5;
+  }
+  function blocks(el){var ps=el.querySelectorAll('p');return ps.length?Array.prototype.slice.call(ps):[el];}
+  function sentences(t){return t.replace(/\s+$/,'').match(/[^.!?…]+(?:[.!?…]+["»“”']?|$)\s*/g)||[];}
+  function fit(el){
+    var lim=limitOf(el),guard=400;
+    while(over(el,lim)&&guard--){
+      var bs=blocks(el).filter(function(b){return b.textContent.trim();});
+      if(!bs.length)break;
+      var last=bs[bs.length-1],ss=sentences(last.textContent);
+      if(ss.length<=1){ if(last===el){el.textContent='';break;} last.remove(); }
+      else{ ss.pop(); last.textContent=ss.join('').replace(/\s+$/,''); }
+    }
+  }
+  /* Headlines never break inside a word and never get "...": the font gets smaller
+     until the headline fits in its number of lines (data-lines). */
+  function shrink(el){
+    var n=+el.dataset.lines||3;
+    el.style.overflowWrap='normal';el.style.wordBreak='normal';el.style.hyphens='manual';
+    for(var i=0;i<40;i++){
+      var cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight);
+      if(!lh||isNaN(lh))lh=fs*1.15;
+      var wide=el.scrollWidth>el.clientWidth+1||rightOf(el)>el.getBoundingClientRect().right+1;
+      if(!wide&&bottomOf(el)-el.getBoundingClientRect().top<=n*lh+2)break;
+      el.style.fontSize=(fs*0.95)+'px';
+    }
+  }
+  function run(){
+    document.querySelectorAll('[data-lines]').forEach(shrink);
+    document.querySelectorAll('.desc,.lead,[data-fit]').forEach(fit);
+    window.__fitDone=true;
+  }
+  window.__fitDone=false;
+  document.addEventListener('DOMContentLoaded',function(){
+    var go=function(){setTimeout(run,30);};
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();
+  });
+})();
+</script>
 <style>
 :root{--primary:{{P.primary}};--accent:{{P.accent}};--soft:{{P.soft}};--mid:{{P.mid}};--paper:{{P.paper}};--ink:{{P.ink}};--on-accent:{{P.on_accent or '#fff'}}}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -73,14 +133,14 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:var(--ink)}
 .ic{flex:none;display:inline-block;vertical-align:middle}
 .ph{position:relative;display:flex;flex-direction:column;min-height:0}
 .ph-img{flex:1;background-size:cover;background-position:center;background-color:var(--soft);min-height:0}
-.ph figcaption{font-size:7.4pt;letter-spacing:.02em;opacity:.62;padding-top:1.2mm;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph figcaption{font-size:8.9pt;letter-spacing:.02em;opacity:.62;padding-top:1.2mm;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .contacts{list-style:none;display:flex;flex-direction:column;gap:1.6mm}
 .contacts li{display:flex;align-items:center;gap:2.2mm}
-.logo{max-height:14mm;max-width:52mm;object-fit:contain;display:block}
+.logo{max-height:21mm;max-width:78mm;object-fit:contain;display:block}
 .logo-text{font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.old-price{display:flex;align-items:center;gap:2mm;font-size:11.2pt;opacity:.85}
-.badge{background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:2mm;padding:.4mm 1.8mm;font-size:9.5pt}
-.saving{display:inline-block;white-space:nowrap;margin-top:1.5mm;background:var(--accent);color:var(--on-accent);font-weight:700;padding:1mm 3mm;border-radius:1mm;font-size:10.1pt}
+.old-price{display:flex;align-items:center;gap:2mm;font-size:13.4pt;opacity:.85}
+.badge{background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:2mm;padding:.4mm 1.8mm;font-size:11.4pt}
+.saving{display:inline-block;white-space:nowrap;margin-top:1.5mm;background:var(--accent);color:var(--on-accent);font-weight:700;padding:1mm 3mm;border-radius:1mm;font-size:12.1pt}
 @media print{html,body{background:none}.page{margin:0;box-shadow:none}}
 </style>
 {%- endmacro %}
