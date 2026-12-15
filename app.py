@@ -295,7 +295,11 @@ def job_pdf(jid):
     name = re.sub(r"[^\w\-]+", "-", f"List-In {job['listing'].get('title', 'brochure')} {job['lang']}", flags=re.U).strip("-")
     pdf_path = d / f"{name}.pdf"
     render.html_to_pdf(str(html_path), str(pdf_path), landscape=job.get("orientation") == "landscape")
-    return send_file(pdf_path, as_attachment=True, download_name=pdf_path.name)
+    # Open the PDF in the browser (inline) instead of a silent download:
+    # on iPhone/iPad Safari an attachment only shows a tiny download icon.
+    # From the PDF view the broker can share, save to Files or print.
+    return send_file(pdf_path, mimetype="application/pdf", as_attachment=request.args.get("dl") == "1",
+                     download_name=pdf_path.name)
 
 
 @app.route("/job/<jid>/delete", methods=["POST"])
