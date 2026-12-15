@@ -9,16 +9,17 @@
   "address": "бул. „Витоша“ 100, София",
   "cta": "",
   "photo": "photo-demo.jpg",
-  "logo": "",
+  "logo": "logo-demo.jpg",
   "name_latin": "Viktoria Nikolova",
   "title_latin": "Real Estate Broker",
   "badge_latin": "",
   "address_latin": "100 Vitosha Blvd, Sofia",
   "defaults": {
     "design": "maison",
-    "palette": "luxe_brown",
+    "palette": "agency",
     "orientation": "portrait",
     "lang": "bg",
     "watermarks": "remove"
-  }
+  },
+  "brand_color": "#0E1D3C"
 }
