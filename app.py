@@ -35,23 +35,39 @@ for d in (PROFILE_DIR, JOBS):
 PORT = int(os.environ.get("LISTIN_PORT", "5077"))
 app = Flask(__name__, template_folder="ui", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024
+app.config["PERMANENT_SESSION_LIFETIME"] = 60 * 60 * 24 * 30
 
-# Online use: when LISTIN_PASSWORD is set, every page asks for that password
-# (any user name). Locally it is not set, so nothing changes on a computer.
+# Online use: when LISTIN_PASSWORD is set, a login page asks for that password
+# once (remembered for 30 days). Locally it is not set, so nothing changes on a computer.
 PASSWORD = os.environ.get("LISTIN_PASSWORD", "")
+
+
+app.secret_key = os.environ.get("LISTIN_SECRET") or (PASSWORD + "-list-in-session")
 
 
 @app.before_request
 def _require_password():
-    if not PASSWORD or request.path == "/healthz":
+    from flask import session
+    if not PASSWORD or session.get("ok") or request.path in ("/healthz", "/login") \
+            or request.path.startswith("/static/"):
         return None
+    return redirect(url_for("login", next=request.path))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
     import hmac
-    auth = request.authorization
-    if auth and auth.password and hmac.compare_digest(auth.password, PASSWORD):
-        return None
-    from flask import Response
-    return Response("Password needed / Нужна е парола", 401,
-                    {"WWW-Authenticate": 'Basic realm="List-In", charset="UTF-8"'})
+    from flask import session
+    err = ""
+    if request.method == "POST":
+        if hmac.compare_digest((request.form.get("password") or "").strip(), PASSWORD):
+            session["ok"] = True
+            session.permanent = True
+            nxt = request.args.get("next") or "/"
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else "/")
+        err = "Грешна парола. Опитайте пак."
+    return render_template("login.html", err=err)
+
 
 DEFAULT_PROFILE = {
     "name": "", "title": "", "agency": "", "badge": "", "phone": "", "email": "",

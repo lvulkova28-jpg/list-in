@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Вход · List-In{% endblock %}
+{% block body %}
+<form class="card stack" method="post" style="max-width:420px;margin:60px auto">
+  <div class="kicker">List-In</div>
+  <h1>Вход</h1>
+  <p class="note">Въведете паролата за List-In.</p>
+  {% if err %}<p class="note" style="color:#B3261E">{{ err }}</p>{% endif %}
+  <label class="f">Парола<input type="password" name="password" required autofocus></label>
+  <button class="btn" type="submit">Влез</button>
+</form>
+{% endblock %}

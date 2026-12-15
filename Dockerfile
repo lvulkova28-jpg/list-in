@@ -22,4 +22,4 @@ RUN mkdir -p /var/data/list-in/profile && cp data/profile/profile.json /var/data
 
 # Render sets $PORT. One worker (Chromium is memory hungry), a few threads,
 # long timeout because making a brochure downloads and processes photos.
-CMD gunicorn app:app --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 300
+CMD gunicorn app:app --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 300 --access-logfile -
