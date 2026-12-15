@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: list-in
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    envVars:
+      - key: LISTIN_PASSWORD
+        sync: false

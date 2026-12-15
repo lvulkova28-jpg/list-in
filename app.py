@@ -36,6 +36,23 @@ PORT = int(os.environ.get("LISTIN_PORT", "5077"))
 app = Flask(__name__, template_folder="ui", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024
 
+# Online use: when LISTIN_PASSWORD is set, every page asks for that password
+# (any user name). Locally it is not set, so nothing changes on a computer.
+PASSWORD = os.environ.get("LISTIN_PASSWORD", "")
+
+
+@app.before_request
+def _require_password():
+    if not PASSWORD or request.path == "/healthz":
+        return None
+    import hmac
+    auth = request.authorization
+    if auth and auth.password and hmac.compare_digest(auth.password, PASSWORD):
+        return None
+    from flask import Response
+    return Response("Password needed / Нужна е парола", 401,
+                    {"WWW-Authenticate": 'Basic realm="List-In", charset="UTF-8"'})
+
 DEFAULT_PROFILE = {
     "name": "", "title": "", "agency": "", "badge": "", "phone": "", "email": "",
     "website": "", "address": "", "cta": "", "photo": "", "logo": "",
@@ -121,6 +138,11 @@ def inject():
     if prof.get("brand_color"):
         pals = {AGENCY_KEY: palette_from_color(prof["brand_color"]), **pals}
     return {"DESIGNS": DESIGNS, "PALETTES": pals, "LANGUAGES": LANGUAGES, "profile": prof}
+
+
+@app.route("/healthz")
+def healthz():
+    return "ok"
 
 
 @app.route("/")
@@ -315,7 +337,7 @@ def main():
     if os.environ.get("LISTIN_NO_BROWSER") != "1":
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     print(f"\n  List-In is running at {url}\n  Keep this window open while you work. Close it to stop List-In.\n")
-    app.run(host="127.0.0.1", port=PORT, debug=False, threaded=True)
+    app.run(host=os.environ.get("LISTIN_HOST", "127.0.0.1"), port=PORT, debug=False, threaded=True)
 
 
 if __name__ == "__main__":

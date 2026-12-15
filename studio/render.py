@@ -104,12 +104,16 @@ def render_html(job: dict, profile: dict, static_base: str, job_base: str, profi
 
 
 # ------------------------------------------------------------ browser
+# Small servers (e.g. Render free, 512 MB) need Chromium kept lean.
+_ARGS = ["--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"] if os.environ.get("LISTIN_SERVER") == "1" else []
+
+
 def _launch(p):
     exe = os.environ.get("CHROMIUM_PATH")
     if exe:
-        return p.chromium.launch(executable_path=exe)
+        return p.chromium.launch(executable_path=exe, args=_ARGS)
     try:
-        return p.chromium.launch()
+        return p.chromium.launch(args=_ARGS)
     except Exception:
         # Fall back to an installed Chrome / Edge on the computer
         for ch in ("chrome", "msedge"):
