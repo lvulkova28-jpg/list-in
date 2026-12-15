@@ -107,3 +107,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px}
 .go{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:4px}
 .go .btn{width:100%;font-size:18px;padding:16px}
 .go .note{text-align:center;margin:0}
+/* add-to-home-screen hint (phones) */
+.a2hs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:12px;background:#2B2D31;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.a2hs[hidden],.a2hs [hidden]{display:none!important}
+.a2hs img{width:44px;height:44px;border-radius:10px;flex:none}
+.a2hs .t{flex:1;font-size:14px;line-height:1.35}
+.a2hs .t b{color:#fff}
+.a2hs .t>b{display:block;font-size:15px;margin-bottom:2px}
+.a2hs .sh{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:0 4px;font-size:12px}
+.a2hs .btn{flex:none;padding:10px 14px}
+.a2hs .x{flex:none;background:none;border:0;color:#fff;opacity:.7;font-size:24px;line-height:1;cursor:pointer;padding:4px}
+@media (display-mode: standalone){.top{padding-top:env(safe-area-inset-top,0px)}}
