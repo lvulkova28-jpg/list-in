@@ -1,0 +1,22 @@
+{# "Add to home screen" hint, phones only, hidden once installed or dismissed #}
+<div class="a2hs" id="a2hs" hidden>
+  <img src="{{ url_for('static', filename='pwa/icon-192.png') }}" alt="">
+  <div class="t"><b>Сложете List-In на телефона</b><span id="a2hsText"></span></div>
+  <button type="button" class="btn primary" id="a2hsBtn" hidden>Инсталирай</button>
+  <button type="button" class="x" id="a2hsX" aria-label="Затвори">×</button>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('a2hs'),txt=document.getElementById('a2hsText'),btn=document.getElementById('a2hsBtn');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var android=/Android/.test(ua);
+  if(standalone||!(ios||android)||localStorage.getItem('a2hsOff'))return;
+  if(ios){txt.innerHTML='Натиснете <b>Сподели</b> <span class="sh">⬆︎</span> долу в Safari, после <b>„Добави към началния екран“</b>.';box.hidden=false;}
+  else{txt.innerHTML='Отворете менюто <b>⋮</b> в Chrome и изберете <b>„Добави към началния екран“</b> или <b>„Инсталиране на приложението“</b>.';box.hidden=false;}
+  var ev=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;txt.textContent='Една иконка на началния екран, отваря се като приложение.';btn.hidden=false;box.hidden=false;});
+  btn.addEventListener('click',function(){if(ev){ev.prompt();ev.userChoice.finally(function(){box.hidden=true;});}});
+  document.getElementById('a2hsX').addEventListener('click',function(){box.hidden=true;localStorage.setItem('a2hsOff','1');});
+})();
+</script>

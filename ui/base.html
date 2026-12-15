@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{% block title %}List-In{% endblock %}</title>
 <link rel="icon" href="{{ url_for('static', filename='brand/mark.svg') }}">
+{% include "_pwa_head.html" %}
 <link rel="stylesheet" href="{{ url_for('static', filename='fonts/fonts.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
 </head><body>
@@ -20,4 +21,5 @@ document.querySelectorAll('a[href$="/pdf"]').forEach(a=>a.addEventListener('clic
 window.addEventListener('pageshow',()=>document.getElementById('loading').classList.remove('on'));
 </script>
 {% block script %}{% endblock %}
+{% include "_pwa_hint.html" %}
 </body></html>
