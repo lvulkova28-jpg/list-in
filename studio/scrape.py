@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from .cleantext import clean_paragraphs, clean_line
+from .cleantext import clean_paragraphs, clean_line, split_features, CUT as CUT_RE
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -236,6 +236,45 @@ SITE_HELPERS = {"imot.bg": _imot_bg}
 
 
 # ---------------------------------------------------------------- main
+CUR = r"€|EUR|евро|лв\.?|BGN"
+
+
+def _find_price(text: str):
+    """First believable price: "€ 2 750", "2 750 €", "185 000 EUR". Number and currency
+    must sit on the same line, so "2/11" next to "€ 2 750" is not read as 11."""
+    cands = []
+    for m in re.finditer(rf"(?:^|[^\w/])({CUR})[ \t\u00a0]*({NUM})(?![\d/])", text, re.I | re.M):
+        cands.append((m.start(), m.group(2), m.group(1), text[m.end():m.end() + 12]))
+    for m in re.finditer(rf"(?<![\d/.,])({NUM})[ \t\u00a0]*({CUR})", text, re.I):
+        cands.append((m.start(), m.group(1), m.group(2), text[m.end():m.end() + 12]))
+    for _, num, cur, after in sorted(cands):
+        v = _num(num)
+        if not v or v < 100 or re.match(r"\s*/\s*(кв|м|m)", after, re.I):
+            continue
+        return v, ("BGN" if cur.lower().startswith(("лв", "bgn")) else "EUR")
+    return None, ""
+
+
+AGENCY_WORDS = re.compile(r"агенция|недвижими имоти|real\s*estate|realty|estates?\b|properties|imoti|имоти", re.I)
+
+
+def _split_title(title: str, site: str):
+    """'Тристаен ... - Агенция за недвижими имоти в София - Sotheby's Realty' ->
+    ('Тристаен ...', ['Агенция ...', "Sotheby's Realty"])."""
+    parts = [p.strip() for p in re.split(r"\s+[-–|]\s+|\s+::\s+", title or "") if p.strip()]
+    if len(parts) < 2:
+        return title, []
+    keep, drop = [parts[0]], []
+    for p in parts[1:]:
+        stem = re.sub(r"[^a-z]", "", (site or "").split(".")[0].lower())
+        flat = re.sub(r"[^a-z]", "", p.lower())
+        if AGENCY_WORDS.search(p) or (stem and len(stem) >= 4 and stem in flat):
+            drop.append(p)
+        elif not drop:
+            keep.append(p)
+    return " - ".join(keep), drop
+
+
 def parse_listing(html: str, url: str) -> dict:
     soup = BeautifulSoup(html, "html.parser")
     host = urlparse(url).netloc.lower().removeprefix("www.")
@@ -296,14 +335,14 @@ def parse_listing(html: str, url: str) -> dict:
         data["params"].setdefault(k, v)
 
     title_src = data["title"] or og_title or ""
-    title_src = re.split(r"\s+::\s+|\s+\|\s+", title_src)[0]
+    title_src, title_names = _split_title(title_src, host)
     data["title"] = title_src
+    data["agency_names"] = title_names
 
     if data["price"] is None:
-        m = re.search(rf"({NUM})\s*(€|EUR|евро|лв\.?|BGN)", " ".join([title_src, og_desc] + lines[:400]), re.I)
-        if m:
-            data["price"] = _num(m.group(1))
-            data["currency"] = "BGN" if m.group(2).lower().startswith(("лв", "bgn")) else "EUR"
+        data["price"], cur = _find_price("\n".join([title_src, og_desc] + lines[:400]))
+        if cur:
+            data["currency"] = cur
     full = " ".join(lines)
     if re.search(r"без\s+ДДС", full, re.I):
         data["price_note"] = "без ДДС"
@@ -329,6 +368,16 @@ def parse_listing(html: str, url: str) -> dict:
         data["type"] = ""
 
     if not data["location"]:
+        # "град София," on one line, the district on the next (many agency sites)
+        for i, l in enumerate(lines[:200]):
+            if re.match(r"^(град|гр\.|село|с\.|к\.к\.)\s*\S", l) and len(l) < 40:
+                loc = l.strip(" ,")
+                nxt = lines[i + 1].strip(" ,") if i + 1 < len(lines) else ""
+                if nxt and len(nxt) < 40 and not re.search(r"\d", nxt):
+                    loc += ", " + nxt
+                data["location"] = loc
+                break
+    if not data["location"]:
         m = re.search(r"(?:в|,)\s*((?:град|гр\.|село|с\.|к\.к\.)\s*[^,/\-]+(?:,\s*[^,/\-]+)?)", title_src)
         if m:
             data["location"] = m.group(1).strip()
@@ -352,8 +401,17 @@ def parse_listing(html: str, url: str) -> dict:
 def finalize(data: dict) -> dict:
     """Clean text of the other agency's contacts and build brochure-ready fields."""
     agency = data.get("source_agency") or ""
-    extra = [agency, data.get("site", "")]
-    data["description"] = clean_paragraphs(data.get("description_raw", ""), extra)
+    names = [n for n in data.pop("agency_names", []) if not re.match(r"(?i)агенция", n)]
+    if not agency and names:
+        agency = names[-1]
+        data["source_agency"] = agency
+    extra = [agency, data.get("site", "")] + names
+    raw = data.get("description_raw", "")
+    raw = re.split(CUT_RE, raw)[0] if raw else raw
+    raw, feats = split_features(raw)
+    if not data.get("features"):
+        data["features"] = feats
+    data["description"] = clean_paragraphs(raw, extra)
     data["features"] = [f for f in (clean_line(x, extra) for x in data.get("features", [])) if f][:12]
     data["title"] = clean_line(data.get("title", ""), extra) or "Имот"
     t = re.sub(r"\s*[-–]\s*\d[\d ]*\s*(кв\.м|м²).*$", "", data["title"])
