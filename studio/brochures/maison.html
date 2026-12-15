@@ -59,7 +59,7 @@ h3{font-family:'Cormorant Garamond',serif;font-size:17.3pt;color:var(--primary);
 <section class="page">
   <div class="hd">{{ m.logo(prof) }}<div class="r"><div class="serif">{{ L.exclusive }}</div><small>{{ L.offer }} · {{ today }}</small></div></div>
   <div class="kicker">{{ kicker }}</div>
-  <h1>{{ d.title }}</h1>
+  <h1 data-lines="2">{{ d.title }}</h1>
   {% if d.location %}<div class="loc">{{ m.icon('pin', 13) }}{{ d.location }}</div>{% endif %}
   {{ m.photo(photos[0], 'hero') }}
   <div class="facts">

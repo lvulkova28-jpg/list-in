@@ -16,7 +16,7 @@
 .card{position:absolute;left:12mm;bottom:30mm;width:128mm;z-index:4;background:var(--primary);color:#fff;padding:7mm 8mm 7mm 10mm;box-shadow:0 3mm 10mm rgba(6,12,36,.25)}
 .card::before{content:"";position:absolute;left:0;top:7mm;width:1.5mm;height:14mm;background:var(--accent)}
 .card .kick{font-size:9.4pt;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:2mm}
-.card h1{font-family:'Montserrat';font-weight:800;font-size:19.4pt;line-height:1.14;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card h1{font-family:'Montserrat';font-weight:800;font-size:19.4pt;line-height:1.14}
 .card .loc{display:flex;align-items:flex-start;gap:2mm;margin-top:3mm;font-size:11.5pt;opacity:.88}
 .card .loc .ic{color:var(--accent);margin-top:.3mm}
 .rt{position:absolute;left:182mm;right:12mm;top:12mm;bottom:30mm;display:flex;flex-direction:column;gap:6mm}
@@ -88,7 +88,7 @@
   <div class="tag">{{ L.for_sale }}</div>
   <div class="card">
     {% if kicker %}<div class="kick">{{ kicker }}</div>{% endif %}
-    <h1>{{ d.title }}</h1>
+    <h1 data-lines="3">{{ d.title }}</h1>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 13) }}<span>{{ d.location }}</span></div>{% endif %}
   </div>
   <div class="rt">

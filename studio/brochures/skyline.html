@@ -17,7 +17,7 @@
 .card{position:absolute;left:12mm;top:124mm;width:122mm;min-height:50mm;z-index:4;background:var(--primary);color:#fff;padding:8mm 9mm 8mm 11mm;box-shadow:0 3mm 10mm rgba(6,12,36,.25)}
 .card::before{content:"";position:absolute;left:0;top:8mm;width:1.6mm;height:16mm;background:var(--accent)}
 .card .kick{font-size:10pt;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:2.5mm}
-.card h1{font-family:'Montserrat';font-weight:800;font-size:20.5pt;line-height:1.14;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card h1{font-family:'Montserrat';font-weight:800;font-size:20.5pt;line-height:1.14;letter-spacing:-.005em}
 .card .loc{display:flex;align-items:flex-start;gap:2mm;margin-top:4mm;font-size:12.1pt;opacity:.88}
 .card .loc .ic{color:var(--accent);margin-top:.3mm}
 .pbox{position:absolute;right:12mm;top:140mm;width:56mm;z-index:4;background:#fff;color:var(--primary);padding:6mm 6mm 5.5mm;box-shadow:0 3mm 10mm rgba(6,12,36,.18);border-top:1.6mm solid var(--accent)}
@@ -75,7 +75,7 @@
 .cta .contacts .ic{color:var(--accent)}
 .cta .q{border-left:.3mm solid rgba(255,255,255,.25);padding-left:8mm;display:flex;flex-direction:column;justify-content:center}
 .cta .q b{font-family:'Montserrat';font-weight:800;font-size:14pt;color:var(--accent);margin-bottom:3mm;line-height:1.2}
-.cta .q p{font-size:13pt;line-height:1.5;opacity:.9}
+.cta .q p{font-size:11.5pt;line-height:1.45;opacity:.9}
 .cta .q .call{margin-top:4mm;display:inline-flex;align-items:center;gap:2mm;background:var(--accent);color:var(--on-accent);font-weight:800;padding:2mm 4mm;border-radius:10mm;font-size:12.6pt;align-self:flex-start}
 /* ---------- page 3 ---------- */
 .grid{position:absolute;left:12mm;right:12mm;top:31mm;bottom:34mm;display:grid;grid-template-columns:1fr 1fr;gap:5mm}
@@ -89,7 +89,7 @@
   <div class="tag">{{ L.for_sale }}</div>
   <div class="card">
     {% if kicker %}<div class="kick">{{ kicker }}</div>{% endif %}
-    <h1>{{ d.title }}</h1>
+    <h1 data-lines="3">{{ d.title }}</h1>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 14) }}<span>{{ d.location }}</span></div>{% endif %}
   </div>
   <div class="pbox"><small>{{ L.price }}</small>{{ m.price_block(d, L) }}</div>

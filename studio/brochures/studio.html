@@ -57,7 +57,7 @@
   <div class="logochip">{{ m.logo(prof) }}</div>
   <div class="block">
     <div class="k">{{ L.for_sale }}{% if d.type %} · {{ d.type }}{% endif %}</div>
-    <h1>{{ d.title }}</h1>
+    <h1 data-lines="3">{{ d.title }}</h1>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 13) }}{{ d.location }}</div>{% endif %}
     {{ m.price_block(d, L) }}
   </div>

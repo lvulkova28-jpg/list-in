@@ -38,19 +38,19 @@
 .p1-facts li span{opacity:.8}
 .p1-facts li b{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38mm}
 .p1-low{left:12mm;right:12mm;top:241mm;bottom:9mm;display:grid;grid-template-columns:1fr 84mm;gap:7mm}
-.p1-low .lead{font-size:11.5pt;color:#3a3a3a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical}
+.p1-low .lead{font-size:11.5pt;line-height:1.5;color:#3a3a3a;overflow:hidden;max-height:12em}
 .p1-low .lead p{display:inline}
 .agent-mini{display:flex;gap:3.5mm;align-items:center;border-left:.3mm solid #dcdcdc;padding-left:6mm}
 .agent-mini .av{width:20mm;height:24mm;background-size:cover;background-position:center 15%;flex:none;filter:grayscale(.15)}
 .agent-mini b{display:block;font-family:'Montserrat';font-weight:700;font-size:13pt;line-height:1.15}
-.agent-mini>div:last-child{min-width:0;overflow-wrap:anywhere}
+.agent-mini>div:last-child{min-width:0;overflow:hidden}
 .agent-mini small{display:block;font-size:9.7pt;color:#6b6b6b;margin:.6mm 0 1.6mm}
 .agent-mini div div{display:flex;gap:1.6mm;align-items:center;font-size:9.8pt;font-weight:600}
 .agent-mini .ic{color:var(--accent)}
 /* ---------- page 2 ---------- */
 .p2-top{left:12mm;top:12mm;width:74mm;height:100mm}
 .p2-top .head{font-size:25.9pt;margin-top:4mm;color:var(--primary)}
-.p2-top .desc{margin-top:6mm;font-size:11.6pt;color:#333;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:11;-webkit-box-orient:vertical;overflow:hidden}
+.p2-top .desc{margin-top:6mm;font-size:11.6pt;line-height:1.5;color:#333;white-space:pre-line;overflow:hidden;max-height:16.5em}
 .p2-big{left:96mm;top:0;right:0;height:118mm}
 .p2-band{left:0;top:118mm;right:0;height:62mm;padding:9mm 12mm;display:grid;grid-template-columns:52mm 1fr;gap:8mm}
 .p2-band .head{font-size:18.4pt}
@@ -87,7 +87,7 @@
   <div class="cell p1-side blk">
     <div><span class="chip">{{ m.logo(prof) }}</span></div>
     <div class="tagline">{{ L.for_sale }}{% if d.type and d.type|lower not in (d.title or '')|lower %} · {{ d.type }}{% endif %}</div>
-    <div class="head">{% if words|length > 1 %}{{ title() }}{% else %}<b>{{ d.title }}</b>{% endif %}</div>
+    <div class="head" data-lines="5">{% if words|length > 1 %}{{ title() }}{% else %}<b>{{ d.title }}</b>{% endif %}</div>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 12) }}<span>{{ d.location }}</span></div>{% endif %}
     <div class="rule"></div>
     <div class="lab">{{ L.price }}</div>
@@ -106,7 +106,7 @@
       {% if prof.photo_url %}<div class="av" style="background-image:url('{{ prof.photo_url }}')"></div>{% endif %}
       <div><b>{{ prof.name }}</b><small>{{ prof.title }}{% if prof.title and prof.agency %}, {% endif %}{{ prof.agency }}</small>
         {% if prof.phone %}<div>{{ m.icon('phone', 11) }}{{ prof.phone }}</div>{% endif %}
-        {% if prof.email %}<div>{{ m.icon('mail', 11) }}{{ prof.email }}</div>{% endif %}</div>
+        {% if prof.email %}<div data-lines="1" style="white-space:nowrap">{{ m.icon('mail', 11) }}{{ prof.email }}</div>{% endif %}</div>
     </div>
   </div>
 </section>

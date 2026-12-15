@@ -51,7 +51,7 @@ h3{font-family:'Cormorant Garamond',serif;font-size:17.3pt;color:var(--primary);
   <div class="r">
     <div class="hd">{{ m.logo(prof) }}<small>{{ L.offer }} · {{ today }}</small></div>
     <div class="kicker">{{ kicker }}</div>
-    <h1>{{ d.title }}</h1>
+    <h1 data-lines="3">{{ d.title }}</h1>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 12) }}{{ d.location }}</div>{% endif %}
     <div class="pb">{{ m.price_block(d, L) }}</div>
     <div class="grid">{% for f in facts[:6] %}<div><small>{{ f.label }}</small><b>{{ f.value }}</b></div>{% endfor %}</div>

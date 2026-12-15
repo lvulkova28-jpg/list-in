@@ -12,7 +12,7 @@
 .l .k{color:var(--accent);font-family:'Montserrat';font-weight:700;font-size:14pt;margin-top:1mm}
 .l .bar{width:16mm;height:1mm;background:var(--accent);margin:4mm 0}
 .l .loc{display:flex;align-items:center;gap:1.5mm;font-weight:600;color:var(--primary)}
-.l .lead{margin-top:3mm;overflow:hidden;opacity:.85;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9}
+.l .lead{margin-top:3mm;overflow:hidden;opacity:.85;max-height:13.5em}
 .l .lead p{margin-bottom:2mm}
 .hero{position:absolute;left:140mm;right:0;top:0;height:150mm}
 .hero figcaption{position:absolute;right:3mm;top:2mm;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.7)}
@@ -54,7 +54,7 @@
   <div class="accent-top"></div>
   <div class="l">
     {{ m.logo(prof) }}
-    <h1>{{ d.title }}</h1>
+    <h1 data-lines="4">{{ d.title }}</h1>
     <div class="k">{{ L.for_sale }}</div>
     <div class="bar"></div>
     {% if d.location %}<div class="loc">{{ m.icon('pin', 13) }}{{ d.location }}</div>{% endif %}
