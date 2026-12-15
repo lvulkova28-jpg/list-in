@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Брокери · List-In{% endblock %}
+{% block body %}
+<div class="stack">
+  <div><div class="kicker">Администрация</div><h1>Брокери: {{ users|length }} · плащащи: {{ paying }}</h1></div>
+  <div class="card" style="overflow:auto">
+  <table class="tbl">
+    <tr><th>Имейл</th><th>Фирма (домейн)</th><th>Потвърден</th><th>Брошури</th><th>Абонамент</th><th>Регистриран</th><th>Последен вход</th></tr>
+    {% for u in users %}
+    <tr><td>{{ u.email }}</td><td>{{ u.domain }}</td><td>{{ 'да' if u.verified else 'не' }}</td><td>{{ u.made }}</td>
+      <td>{{ u.sub_status or 'безплатен' }}{% if u.sub_until %} до {{ u.sub_until|int|datefmt }}{% endif %}</td>
+      <td>{{ u.created|int|datefmt }}</td><td>{{ u.last_login|int|datefmt if u.last_login else '' }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

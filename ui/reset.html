@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Нова парола · List-In{% endblock %}
+{% block body %}
+<form class="card stack auth" method="post">
+  <div class="kicker">List-In</div>
+  <h1>Нова парола</h1>
+  <p class="note">Ако има профил с <b>{{ email }}</b>, изпратихме код на този имейл.</p>
+  {% if err %}<p class="note bad">{{ err }}</p>{% endif %}
+  <label class="f">Код от имейла<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus></label>
+  <label class="f">Нова парола (поне 8 знака)<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+  <button class="btn primary" type="submit">Запази паролата</button>
+  <p class="note"><a href="{{ url_for('auth.forgot') }}">Поискай нов код</a></p>
+</form>
+{% endblock %}

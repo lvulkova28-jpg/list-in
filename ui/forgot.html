@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Забравена парола · List-In{% endblock %}
+{% block body %}
+<form class="card stack auth" method="post">
+  <div class="kicker">List-In</div>
+  <h1>Нова парола</h1>
+  <p class="note">Въведете имейла си и ще ви изпратим код за смяна на паролата.</p>
+  <label class="f">Фирмен имейл<input type="email" name="email" required autofocus></label>
+  <button class="btn primary" type="submit">Изпрати код</button>
+  <p class="note"><a href="{{ url_for('auth.login_page') }}">Обратно към входа</a></p>
+</form>
+{% endblock %}

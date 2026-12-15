@@ -14,10 +14,11 @@ import uuid
 import webbrowser
 from pathlib import Path
 
-from flask import (Flask, abort, redirect, render_template, request, send_file,
+from flask import (Flask, abort, g, redirect, render_template, request, send_file,
                    send_from_directory, url_for)
 from werkzeug.utils import secure_filename
 
+import accounts as A
 from studio import photos as P
 from studio import render
 from studio.designs import DESIGNS, LANGUAGES, PALETTES, PARAM_ORDER, LABELS, AGENCY_KEY, palette_from_color, logo_color
@@ -43,18 +44,75 @@ PASSWORD = os.environ.get("LISTIN_PASSWORD", "")
 
 
 app.secret_key = os.environ.get("LISTIN_SECRET") or (PASSWORD + "-list-in-session")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+if os.environ.get("LISTIN_SERVER") == "1":
+    app.config["SESSION_COOKIE_SECURE"] = True
+
+# Behind Render's proxy: trust its https / host headers so links and Stripe return URLs are right
+if os.environ.get("LISTIN_SERVER") == "1":
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+
+@app.template_filter("datefmt")
+def _datefmt(ts):
+    return datetime.datetime.fromtimestamp(int(ts or 0)).strftime("%d.%m.%Y") if ts else ""
+
+
+# Broker accounts (online service): on when DATABASE_URL or LISTIN_ACCOUNTS=1 is set.
+A.init(DATA)
+MULTI = A.ENABLED
+if MULTI and not os.environ.get("LISTIN_SECRET"):
+    # Set LISTIN_SECRET on the server so logins survive restarts; otherwise keep one in the data folder.
+    _sec = DATA / ".secret"
+    if not _sec.exists():
+        _sec.write_text(uuid.uuid4().hex + uuid.uuid4().hex)
+    app.secret_key = _sec.read_text().strip()
+if MULTI:
+    from auth_routes import bp as auth_bp
+    app.register_blueprint(auth_bp)
+
+OPEN_PATHS = ("/healthz", "/login", "/signup", "/verify", "/forgot", "/reset", "/stripe/webhook", "/terms", "/privacy")
+
+
+def pdir() -> Path:
+    """Folder with the current broker's photo, logo (and profile.json in single-user mode)."""
+    if MULTI and getattr(g, "user", None):
+        d = DATA / "users" / g.user["id"] / "profile"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+    return PROFILE_DIR
+
+
+def jdir() -> Path:
+    """Folder with the current broker's brochures."""
+    if MULTI and getattr(g, "user", None):
+        d = DATA / "users" / g.user["id"] / "jobs"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+    return JOBS
 
 
 @app.before_request
-def _require_password():
+def _gate():
     from flask import session
-    if not PASSWORD or session.get("ok") or request.path in ("/healthz", "/login") \
-            or request.path.startswith("/static/"):
+    path = request.path
+    if path.startswith("/static/") or path in OPEN_PATHS:
+        if MULTI:
+            g.user = A.get_user(session.get("uid"))
         return None
-    return redirect(url_for("login", next=request.path))
+    if MULTI:
+        g.user = A.get_user(session.get("uid"))
+        if not g.user:
+            return redirect(url_for("auth.login_page", next=path))
+        if not g.user["verified"]:
+            return redirect(url_for("auth.verify"))
+        return None
+    if not PASSWORD or session.get("ok"):
+        return None
+    return redirect(url_for("login", next=path))
 
 
-@app.route("/login", methods=["GET", "POST"])
 def login():
     import hmac
     from flask import session
@@ -69,6 +127,10 @@ def login():
     return render_template("login.html", err=err)
 
 
+if not MULTI:
+    app.add_url_rule("/login", "login", login, methods=["GET", "POST"])
+
+
 DEFAULT_PROFILE = {
     "name": "", "title": "", "agency": "", "badge": "", "phone": "", "email": "",
     "website": "", "address": "", "cta": "", "photo": "", "logo": "",
@@ -80,23 +142,33 @@ DEFAULT_PROFILE = {
 
 # ------------------------------------------------------------------ storage
 def load_profile() -> dict:
-    p = PROFILE_DIR / "profile.json"
+    p = pdir() / "profile.json"
     prof = json.loads(json.dumps(DEFAULT_PROFILE))
-    if p.exists():
+    saved = None
+    if MULTI:
+        if getattr(g, "user", None):
+            saved = A.load_profile_json(g.user["id"])
+            if not saved:  # first visit: start with their sign-up e-mail filled in
+                prof["email"] = "" if g.user["id"] == A.ADMIN_ID else g.user["email"]
+    elif p.exists():
         saved = json.loads(p.read_text("utf-8"))
+    if saved:
         prof.update({k: v for k, v in saved.items() if k != "defaults"})
         prof["defaults"].update(saved.get("defaults", {}))
     return prof
 
 
 def save_profile(prof: dict):
-    (PROFILE_DIR / "profile.json").write_text(json.dumps(prof, ensure_ascii=False, indent=2), "utf-8")
+    if MULTI:
+        A.save_profile_json(g.user["id"], prof)
+        return
+    (pdir() / "profile.json").write_text(json.dumps(prof, ensure_ascii=False, indent=2), "utf-8")
 
 
 def job_dir(jid: str) -> Path:
     if not re.fullmatch(r"[a-f0-9]{12}", jid or ""):
         abort(404)
-    d = JOBS / jid
+    d = jdir() / jid
     if not d.exists():
         abort(404)
     return d
@@ -107,12 +179,12 @@ def load_job(jid: str) -> dict:
 
 
 def save_job(job: dict):
-    (JOBS / job["id"] / "job.json").write_text(json.dumps(job, ensure_ascii=False, indent=2), "utf-8")
+    (jdir() / job["id"] / "job.json").write_text(json.dumps(job, ensure_ascii=False, indent=2), "utf-8")
 
 
 def list_jobs(limit=12):
     out = []
-    for d in sorted(JOBS.glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]:
+    for d in sorted(jdir().glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]:
         try:
             j = json.loads(d.read_text("utf-8"))
             out.append({"id": j["id"], "title": j["listing"].get("title"), "location": j["listing"].get("location"),
@@ -153,7 +225,12 @@ def inject():
     pals = dict(PALETTES)
     if prof.get("brand_color"):
         pals = {AGENCY_KEY: palette_from_color(prof["brand_color"]), **pals}
-    return {"DESIGNS": DESIGNS, "PALETTES": pals, "LANGUAGES": LANGUAGES, "profile": prof}
+    acct = None
+    if MULTI and getattr(g, "user", None) and g.user["verified"]:
+        acct = {"email": g.user["email"], "subscribed": A.is_subscribed(g.user), "free_left": A.free_left(g.user),
+                "free_total": A.FREE_BROCHURES, "admin": A.is_admin(g.user), "price": A.PRICE_TEXT}
+    return {"DESIGNS": DESIGNS, "PALETTES": pals, "LANGUAGES": LANGUAGES, "profile": prof,
+            "MULTI": MULTI, "acct": acct, "FREE_N": A.FREE_BROCHURES}
 
 
 @app.route("/healthz")
@@ -171,6 +248,8 @@ def home():
 
 @app.route("/create", methods=["POST"])
 def create():
+    if MULTI and not A.can_create(g.user):
+        return redirect(url_for("auth.subscribe"))
     f = request.form
     url = (f.get("url") or "").strip()
     source = (f.get("source") or "").strip()
@@ -190,7 +269,7 @@ def create():
     listing.pop("description_raw", None)
 
     jid = uuid.uuid4().hex[:12]
-    d = JOBS / jid
+    d = jdir() / jid
     (d / "photos").mkdir(parents=True)
     srcs = P.download(listing.get("photos", []), str(d / "photos"), referer=url)
     res = P.process(srcs, str(d / "photos"), remove_watermarks=opts["watermarks"] == "remove")
@@ -207,6 +286,8 @@ def create():
     if warn:
         job["warnings"].append(warn)
     save_job(job)
+    if MULTI:
+        A.count_brochure(g.user, jid, listing.get("title", ""))
     return redirect(url_for("job_page", jid=jid))
 
 
@@ -270,10 +351,11 @@ def job_page(jid):
 
 def _html(job, mode="web"):
     prof = load_profile()
+    ensure_profile_files(prof)
     if mode == "web":
         bases = (url_for("static", filename="").rstrip("/"), f"/files/{job['id']}", "/profile-files")
     else:
-        bases = ((ROOT / "static").as_uri(), (JOBS / job["id"] / "photos").as_uri(), PROFILE_DIR.as_uri())
+        bases = ((ROOT / "static").as_uri(), (jdir() / job["id"] / "photos").as_uri(), pdir().as_uri())
     return render.render_html(job, prof, *bases)
 
 
@@ -318,9 +400,22 @@ def job_files(jid, fn):
     return send_from_directory(job_dir(jid) / "photos", fn)
 
 
+def ensure_profile_files(prof: dict):
+    """Online the server disk can be wiped on restart; photo and logo are kept in the database."""
+    if not MULTI:
+        return
+    for k in ("photo", "logo"):
+        fn = prof.get(k)
+        if fn and not (pdir() / fn).exists():
+            data = A.get_file(g.user["id"], fn)
+            if data:
+                (pdir() / fn).write_bytes(data)
+
+
 @app.route("/profile-files/<path:fn>")
 def profile_files(fn):
-    return send_from_directory(PROFILE_DIR, fn)
+    ensure_profile_files(load_profile())
+    return send_from_directory(pdir(), fn)
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -338,14 +433,20 @@ def profile_page():
                 if ext not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
                     continue
                 fn = f"{k}-{uuid.uuid4().hex[:6]}{ext}"
-                up.save(PROFILE_DIR / fn)
-                if prof.get(k) and (PROFILE_DIR / prof[k]).exists():
-                    (PROFILE_DIR / prof[k]).unlink()
+                up.save(pdir() / fn)
+                if prof.get(k) and (pdir() / prof[k]).exists():
+                    (pdir() / prof[k]).unlink()
+                if MULTI:
+                    if prof.get(k):
+                        A.delete_file(g.user["id"], prof[k])
+                    A.put_file(g.user["id"], fn, (pdir() / fn).read_bytes())
                 prof[k] = fn
                 if k == "logo":
-                    prof["brand_color"] = logo_color(PROFILE_DIR / fn) or prof.get("brand_color", "")
+                    prof["brand_color"] = logo_color(pdir() / fn) or prof.get("brand_color", "")
             if f.get(f"remove_{k}") == "on" and prof.get(k):
-                (PROFILE_DIR / prof[k]).unlink(missing_ok=True)
+                (pdir() / prof[k]).unlink(missing_ok=True)
+                if MULTI:
+                    A.delete_file(g.user["id"], prof[k])
                 prof[k] = ""
         bc = (f.get("brand_color") or "").strip()
         if f.get("brand_color_set") == "1" and re.fullmatch(r"#[0-9A-Fa-f]{6}", bc):

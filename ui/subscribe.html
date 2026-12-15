@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Абонамент · List-In{% endblock %}
+{% block body %}
+<div class="card stack auth wide">
+  {% if subscribed %}
+    <div class="kicker">Абонамент</div>
+    <h1>Абонаментът ви е активен</h1>
+    <p class="note">Можете да правите неограничен брой брошури.</p>
+    <a class="btn primary" href="/">Нова брошура</a>
+  {% else %}
+    <div class="kicker">Безплатните брошури свършиха</div>
+    <h1>Продължете с List-In</h1>
+    <div class="price"><b>{{ acct.price }}</b><span>на месец</span></div>
+    <ul class="ticks">
+      <li>Неограничен брой брошури</li>
+      <li>Всички дизайни, цветове и формати (вертикален и хоризонтален A4)</li>
+      <li>Брошури на 5 езика: български, руски, английски, немски, испански</li>
+      <li>Вашето име, снимка, лого и цвят на агенцията на всяка брошура</li>
+      <li>Готово съобщение за клиента към всяка брошура</li>
+      <li>Без договор. Спирате абонамента по всяко време.</li>
+    </ul>
+    {% if err %}<p class="note bad">{{ err }}</p>{% endif %}
+    {% if ready %}
+    <form method="post" action="{{ url_for('auth.checkout') }}"><button class="btn primary big" type="submit">Абонирай се за {{ acct.price }}/месец</button></form>
+    <p class="note small">Плащане с карта през Stripe. Получавате фактура по имейл. Можете да добавите ДДС номера на фирмата си.</p>
+    {% else %}
+    <p class="note good">Плащането с карта ще бъде включено съвсем скоро. Ще ви пишем на {{ user.email }}, когато е готово.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
