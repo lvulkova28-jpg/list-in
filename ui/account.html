@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Моят акаунт · List-In{% endblock %}
+{% block body %}
+<div class="card stack auth wide">
+  <div class="kicker">Моят акаунт</div>
+  <h1>{{ user.email }}</h1>
+  {% if subscribed %}
+    <p class="note good">Абонаментът е активен{% if user.sub_until %} до {{ user.sub_until|int|datefmt }}{% endif %}{% if user.sub_status == 'canceled' %} (спрян, няма да се поднови){% endif %}.</p>
+    {% if ready and user.stripe_customer %}
+    <form method="post" action="{{ url_for('auth.billing_portal') }}"><button class="btn ghost" type="submit">Фактури, карта, спиране на абонамента</button></form>
+    {% endif %}
+  {% else %}
+    <p class="note">Безплатни брошури: използвани {{ used if used < acct.free_total else acct.free_total }} от {{ acct.free_total }}. Остават <b>{{ free_left }}</b>.</p>
+    <a class="btn primary" href="{{ url_for('auth.subscribe') }}">Абонамент {{ acct.price }}/месец</a>
+  {% endif %}
+  <p class="note"><a href="{{ url_for('profile_page') }}">Моят профил (снимка, лого, контакти)</a></p>
+  <form method="post" action="{{ url_for('auth.logout') }}"><button class="btn ghost" type="submit">Изход</button></form>
+</div>
+{% endblock %}

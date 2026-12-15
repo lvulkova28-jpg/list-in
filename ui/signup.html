@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · List-In{% endblock %}
+{% block body %}
+<form class="card stack auth" method="post">
+  <div class="kicker">List-In за брокери</div>
+  <h1>Създайте профил</h1>
+  <p class="note">Поставяте линк към обява и получавате елегантна PDF брошура с вашето име, снимка и лого. Първите <b>3 брошури са безплатни</b>, след това абонамент {{ acct.price if acct else '9,90 €' }} на месец.</p>
+  {% if err %}<p class="note bad">{{ err }}</p>{% endif %}
+  <label class="f">Фирмен имейл<input type="email" name="email" value="{{ form.get('email','') }}" required autofocus autocomplete="email" placeholder="ime@vashata-agencia.bg"></label>
+  <p class="note small">Само фирмен имейл на агенцията ви. Gmail, ABV, Yahoo, Mail.bg, Outlook и подобни не се приемат.</p>
+  <label class="f">Парола (поне 8 знака)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label class="note"><input type="checkbox" name="terms" required> Приемам <a href="{{ url_for('auth.terms') }}" target="_blank">Общите условия</a> и <a href="{{ url_for('auth.privacy') }}" target="_blank">Политиката за поверителност</a>.</label>
+  <button class="btn primary" type="submit">Регистрация</button>
+  <p class="note">Вече имате профил? <a href="{{ url_for('auth.login_page') }}">Вход</a></p>
+</form>
+{% endblock %}

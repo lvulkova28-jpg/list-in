@@ -1,12 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Вход · List-In{% endblock %}
 {% block body %}
-<form class="card stack" method="post" style="max-width:420px;margin:60px auto">
+<form class="card stack auth" method="post">
   <div class="kicker">List-In</div>
   <h1>Вход</h1>
+  {% if err %}<p class="note bad">{{ err }}</p>{% endif %}
+  {% if multi %}
+  <label class="f">Фирмен имейл<input type="text" name="email" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="f">Парола<input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="btn primary" type="submit">Влез</button>
+  <p class="note"><a href="{{ url_for('auth.forgot') }}">Забравена парола?</a></p>
+  <p class="note">Нямате профил? <a href="{{ url_for('auth.signup') }}">Регистрирайте се</a> и направете {{ FREE_N }} брошури безплатно.</p>
+  {% else %}
   <p class="note">Въведете паролата за List-In.</p>
-  {% if err %}<p class="note" style="color:#B3261E">{{ err }}</p>{% endif %}
   <label class="f">Парола<input type="password" name="password" required autofocus></label>
   <button class="btn primary" type="submit">Влез</button>
+  {% endif %}
 </form>
 {% endblock %}

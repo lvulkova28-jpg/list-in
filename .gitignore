@@ -5,3 +5,6 @@ data/jobs/
 data/profile/*.jpg
 data/profile/*.png
 .DS_Store
+data/list-in.sqlite3*
+data/users/
+data/.secret

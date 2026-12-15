@@ -8,7 +8,9 @@
 </head><body>
 <header class="top"><div class="in">
   <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='brand/mark-light.svg') }}" alt=""><span>LIST<i></i>IN</span></a>
-  <nav><a href="{{ url_for('home') }}">New brochure</a><a href="{{ url_for('profile_page') }}">My profile</a></nav>
+  <nav>{% if not MULTI or acct %}<a href="{{ url_for('home') }}">{{ 'Нова брошура' if MULTI else 'New brochure' }}</a><a href="{{ url_for('profile_page') }}">{{ 'Профил' if MULTI else 'My profile' }}</a>{% endif %}
+    {% if acct %}{% if acct.admin %}<a href="{{ url_for('auth.admin') }}">Брокери</a>{% endif %}<a href="{{ url_for('auth.account') }}">{% if acct.subscribed %}Акаунт{% else %}Безплатни: {{ acct.free_left }}/{{ acct.free_total }}{% endif %}</a>
+    {% elif MULTI %}<a href="{{ url_for('auth.login_page') }}">Вход</a><a href="{{ url_for('auth.signup') }}">Регистрация</a>{% endif %}</nav>
 </div></header>
 <main class="wrap">{% block body %}{% endblock %}</main>
 <div class="loading" id="loading"><div class="bars"><span></span><span></span><span></span></div><div id="loadingText">Reading the listing, cleaning photos and laying out your brochure…</div></div>

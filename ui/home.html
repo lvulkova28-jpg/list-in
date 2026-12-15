@@ -2,6 +2,10 @@
 {% block body %}
 <form class="stack" action="{{ url_for('create') }}" method="post" data-loading>
   {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  {% if acct and not acct.subscribed %}
+  <div class="banner">{% if acct.free_left %}Имате още <b>{{ acct.free_left }}</b> от {{ acct.free_total }} безплатни брошури.{% else %}Безплатните брошури свършиха.{% endif %}
+    <a href="{{ url_for('auth.subscribe') }}">Абонамент {{ acct.price }}/месец</a></div>
+  {% endif %}
   <section class="hero">
     <div class="kicker">New brochure</div>
     <h1>Paste a listing link. Get a brochure with your name on it.</h1>
